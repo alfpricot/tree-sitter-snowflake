@@ -70,8 +70,5 @@
   "allowScripts": {
     "tree-sitter-cli": true,
     "tree-sitter": true
-  },
-  "overrides": {
-    "tar": "^8.0.2"
   }
 }
