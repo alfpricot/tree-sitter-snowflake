@@ -43,9 +43,12 @@ export default grammar({
     // `v:"key"` — a quoted path key may reduce as the key or as a fresh
     // identifier, one token into the path.
     [$._semi_structured_key, $.identifier],
+    // `a.b.c` in a semantic item's name, whose first part may be the
+    // PUBLIC or PRIVATE word: how many parts belong to the reference.
+    [$._semantic_object_reference],
     // `T.COL AS SUM(..) - SUM(..)` — a semantic metric's qualified-field
     // name vs. the same shape starting its expression value.
-    [$._qualified_field, $.semantic_metric],
+    [$._semantic_qualified_field, $.semantic_metric],
     // `GRANT ... ON <kind> <ref>` — the kind may be an identifier, which
     // is also how a bare reference begins.
     [$.object_reference, $.object_kind],

@@ -27,11 +27,26 @@ function semantic_attribute_rule($, visibility) {
   return prec.right(
     seq(
       optional(field('visibility', visibility)),
-      field('name', alias($._qualified_field, $.field)),
+      field('name', alias($._semantic_qualified_field, $.field)),
       $.keyword_as,
       field('column', $._expression),
       repeat($.semantic_attribute_option),
     ),
+  );
+}
+
+// An item may open with PRIVATE or PUBLIC, so both words are keywords at
+// the start of a fact, dimension or metric, and keyword extraction would
+// take them there even when they begin the name: PUBLIC is Snowflake's
+// default schema (`PUBLIC.T2.C2 AS ..`), and a table alias or metric may
+// be called public or private. Each word is also accepted as the name's
+// first identifier; what follows settles it, since a name continues with
+// `.` or AS and a visibility word with the name.
+function name_word($) {
+  return choice(
+    $.identifier,
+    alias($.keyword_public, $.identifier),
+    alias($.keyword_private, $.identifier),
   );
 }
 
@@ -106,6 +121,27 @@ export default {
       seq(field('target', $.identifier), paren_list($.identifier, true)),
     ),
 
+  // object_reference '.' identifier, as in _qualified_field, with the
+  // reference's first part taken from name_word.
+  _semantic_qualified_field: ($) =>
+    seq(
+      optional(seq(alias($._semantic_object_reference, $.object_reference), '.')),
+      field('name', $.identifier),
+    ),
+
+  _semantic_object_reference: ($) =>
+    choice(
+      seq(
+        field('database', name_word($)),
+        '.',
+        field('schema', $.identifier),
+        '.',
+        field('name', $.identifier),
+      ),
+      seq(field('schema', name_word($)), '.', field('name', $.identifier)),
+      field('name', name_word($)),
+    ),
+
   // A fact: [PRIVATE | PUBLIC] alias.col AS expr [options]
   semantic_attribute: ($) =>
     semantic_attribute_rule($, choice($.keyword_private, $.keyword_public)),
@@ -120,7 +156,7 @@ export default {
     prec.right(
       seq(
         optional(field('visibility', choice($.keyword_private, $.keyword_public))),
-        field('name', choice($.identifier, alias($._qualified_field, $.field))),
+        field('name', choice(name_word($), alias($._semantic_qualified_field, $.field))),
         optional(seq($.keyword_using, paren_list($.identifier, true))),
         $.keyword_as,
         field('value', $._expression),

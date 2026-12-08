@@ -5047,3 +5047,89 @@ COPY GRANTS;
         (literal))
       (keyword_copy)
       (keyword_grants))))
+
+================================================================================
+semantic view items named public or private
+================================================================================
+
+CREATE SEMANTIC VIEW v
+  TABLES (public AS db.s.t)
+  FACTS (public.x AS public.y, PRIVATE public.z AS public.z)
+  DIMENSIONS (PUBLIC.T2.C2 AS public.d)
+  METRICS (private AS SUM(public.x), PUBLIC public AS COUNT(*));
+
+---
+
+(program
+  (statement
+    (create_semantic_view
+      (keyword_create)
+      (keyword_semantic)
+      (keyword_view)
+      (object_reference
+        (identifier))
+      (semantic_tables_section
+        (keyword_tables)
+        (semantic_table
+          (identifier)
+          (keyword_as)
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))))
+      (semantic_facts_section
+        (keyword_facts)
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier)))
+        (semantic_attribute
+          (keyword_private)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))))
+      (semantic_dimensions_section
+        (keyword_dimensions)
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier)
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))))
+      (semantic_metrics_section
+        (keyword_metrics)
+        (semantic_metric
+          (identifier)
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (field
+              (object_reference
+                (identifier))
+              (identifier))))
+        (semantic_metric
+          (keyword_public)
+          (identifier)
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (all_fields)))))))
