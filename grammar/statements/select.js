@@ -244,7 +244,7 @@ export default {
 
   // A row source: a table reference, a subquery, a table function
   // (LATERAL FLATTEN is an invocation with named arguments), a VALUES
-  // list, a stage file, or TABLE(...). LATERAL may prefix a subquery or
+  // list, a stage file, TABLE(...), or SEMANTIC_VIEW(...). LATERAL may prefix a subquery or
   // invocation. The alias may carry a column list.
   relation: ($) =>
     prec.right(
@@ -258,6 +258,7 @@ export default {
           wrapped_in_parenthesis($.values),
           seq($.keyword_table, wrapped_in_parenthesis($._expression)),
           $.stage_source,
+          $.semantic_view_source,
         ),
         optional(seq($._alias, optional(alias($._column_list, $.list)))),
         optional($.sample_clause),

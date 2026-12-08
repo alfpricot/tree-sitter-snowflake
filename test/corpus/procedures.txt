@@ -1351,3 +1351,86 @@ CREATE FUNCTION f() RETURNS INT LANGUAGE PYTHON PACKAGES = () IMPORTS = () HANDL
       (function_body
         (dollar_quoted_body
           (body_content))))))
+
+================================================================================
+scripting call into a variable
+================================================================================
+
+CREATE OR REPLACE PROCEDURE p()
+RETURNS VARCHAR
+LANGUAGE SQL
+EXECUTE AS CALLER
+AS
+$$
+DECLARE
+    v VARCHAR;
+BEGIN
+    CALL q('2026-03-17'::DATE) INTO :v;
+    RETURN v;
+END;
+$$;
+CALL p() INTO :result;
+
+---
+
+(program
+  (statement
+    (create_procedure
+      (keyword_create)
+      (keyword_or)
+      (keyword_replace)
+      (keyword_procedure)
+      (object_reference
+        (identifier))
+      (function_arguments)
+      (keyword_returns)
+      (varchar
+        (keyword_varchar))
+      (sql_language
+        (keyword_language)
+        (keyword_sql))
+      (module_option
+        (execute_as_clause
+          (keyword_execute_as)
+          (keyword_as)
+          (keyword_caller)))
+      (keyword_as)
+      (function_body
+        (dollar_quoted_script
+          (declare_statement
+            (keyword_declare)
+            (variable_declaration
+              (identifier)
+              (varchar
+                (keyword_varchar))))
+          (statement
+            (block
+              (keyword_begin)
+              (statement
+                (call_statement
+                  (keyword_call)
+                  (invocation
+                    (object_reference
+                      (identifier))
+                    (cast_expression
+                      (literal
+                        (literal))
+                      (keyword_date)))
+                  (keyword_into)
+                  (bind_variable
+                    (identifier))))
+              (statement
+                (return_statement
+                  (keyword_return)
+                  (field
+                    (identifier))))
+              (keyword_end)))))))
+  (statement
+    (call_statement
+      (keyword_call)
+      (invocation
+        (object_reference
+          (identifier)))
+      (keyword_into)
+      (bind_variable
+        (identifier)))))

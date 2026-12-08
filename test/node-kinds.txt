@@ -84,6 +84,7 @@ block
 body_content
 break_statement
 call_statement
+call_statement.target
 case
 case.else
 case.input
@@ -203,6 +204,7 @@ cte.argument
 cursor_declaration
 cursor_declaration.name
 custom_type
+date_time_constant
 declare_statement
 define_argument
 define_argument.name
@@ -499,6 +501,7 @@ keyword_policy
 keyword_preceding
 keyword_primary
 keyword_prior
+keyword_private
 keyword_privileges
 keyword_procedure
 keyword_projection
@@ -552,6 +555,7 @@ keyword_security
 keyword_seed
 keyword_select
 keyword_semantic
+keyword_semantic_view
 keyword_sequence
 keyword_service
 keyword_session
@@ -729,12 +733,14 @@ select_into
 semantic_attribute
 semantic_attribute.column
 semantic_attribute.name
+semantic_attribute.visibility
 semantic_attribute_option
 semantic_dimensions_section
 semantic_facts_section
 semantic_metric
 semantic_metric.name
 semantic_metric.value
+semantic_metric.visibility
 semantic_metrics_section
 semantic_queries_section
 semantic_query
@@ -748,7 +754,10 @@ semantic_table
 semantic_table.alias
 semantic_table.table
 semantic_tables_section
+semantic_view_clause
 semantic_view_option
+semantic_view_source
+semantic_view_source.name
 semi_structured
 semi_structured.value
 set_assignment

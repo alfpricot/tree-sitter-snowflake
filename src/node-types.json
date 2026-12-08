@@ -4013,7 +4013,18 @@
   {
     "type": "call_statement",
     "named": true,
-    "fields": {},
+    "fields": {
+      "target": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "bind_variable",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -4024,6 +4035,10 @@
         },
         {
           "type": "keyword_call",
+          "named": true
+        },
+        {
+          "type": "keyword_into",
           "named": true
         }
       ]
@@ -6248,6 +6263,10 @@
       "required": true,
       "types": [
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_contact",
           "named": true
         },
@@ -6321,6 +6340,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "keyword_alter",
+          "named": true
+        },
         {
           "type": "keyword_create",
           "named": true
@@ -6409,6 +6432,10 @@
         },
         {
           "type": "keyword_aggregation",
+          "named": true
+        },
+        {
+          "type": "keyword_alter",
           "named": true
         },
         {
@@ -6641,6 +6668,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "keyword_alter",
+          "named": true
+        },
         {
           "type": "keyword_create",
           "named": true
@@ -7058,6 +7089,10 @@
       "required": true,
       "types": [
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_create",
           "named": true
         },
@@ -7191,6 +7226,10 @@
       "types": [
         {
           "type": "copy_into_statement",
+          "named": true
+        },
+        {
+          "type": "keyword_alter",
           "named": true
         },
         {
@@ -7819,6 +7858,10 @@
       "required": true,
       "types": [
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_create",
           "named": true
         },
@@ -7886,6 +7929,10 @@
       "types": [
         {
           "type": "keyword_access",
+          "named": true
+        },
+        {
+          "type": "keyword_alter",
           "named": true
         },
         {
@@ -7967,6 +8014,10 @@
       "required": true,
       "types": [
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_create",
           "named": true
         },
@@ -8033,7 +8084,31 @@
       "required": true,
       "types": [
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
+          "type": "keyword_copy",
+          "named": true
+        },
+        {
           "type": "keyword_create",
+          "named": true
+        },
+        {
+          "type": "keyword_exists",
+          "named": true
+        },
+        {
+          "type": "keyword_grants",
+          "named": true
+        },
+        {
+          "type": "keyword_if",
+          "named": true
+        },
+        {
+          "type": "keyword_not",
           "named": true
         },
         {
@@ -8049,7 +8124,15 @@
           "named": true
         },
         {
+          "type": "keyword_tag",
+          "named": true
+        },
+        {
           "type": "keyword_view",
+          "named": true
+        },
+        {
+          "type": "keyword_with",
           "named": true
         },
         {
@@ -8078,6 +8161,10 @@
         },
         {
           "type": "semantic_view_option",
+          "named": true
+        },
+        {
+          "type": "tag_assignment",
           "named": true
         }
       ]
@@ -8161,6 +8248,10 @@
       "required": true,
       "types": [
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_create",
           "named": true
         },
@@ -8226,6 +8317,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "keyword_alter",
+          "named": true
+        },
         {
           "type": "keyword_create",
           "named": true
@@ -8316,6 +8411,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "keyword_alter",
+          "named": true
+        },
         {
           "type": "keyword_clone",
           "named": true
@@ -8493,6 +8592,10 @@
           "named": true
         },
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_as",
           "named": true
         },
@@ -8607,6 +8710,10 @@
           "named": true
         },
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_create",
           "named": true
         },
@@ -8674,6 +8781,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "keyword_alter",
+          "named": true
+        },
         {
           "type": "keyword_as",
           "named": true
@@ -8823,6 +8934,10 @@
           "named": true
         },
         {
+          "type": "keyword_alter",
+          "named": true
+        },
+        {
           "type": "keyword_as",
           "named": true
         },
@@ -8888,6 +9003,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "keyword_alter",
+          "named": true
+        },
         {
           "type": "keyword_contact",
           "named": true
@@ -13426,6 +13545,10 @@
       "required": false,
       "types": [
         {
+          "type": "date_time_constant",
+          "named": true
+        },
+        {
           "type": "interval",
           "named": true
         },
@@ -16334,6 +16457,10 @@
           "named": true
         },
         {
+          "type": "semantic_view_source",
+          "named": true
+        },
+        {
           "type": "semi_structured",
           "named": true
         },
@@ -17206,7 +17333,83 @@
         "required": true,
         "types": [
           {
+            "type": "array_constructor",
+            "named": true
+          },
+          {
+            "type": "between_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bind_variable",
+            "named": true
+          },
+          {
+            "type": "case",
+            "named": true
+          },
+          {
+            "type": "cast",
+            "named": true
+          },
+          {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "exists",
+            "named": true
+          },
+          {
+            "type": "extract_expression",
+            "named": true
+          },
+          {
             "type": "field",
+            "named": true
+          },
+          {
+            "type": "identifier_function",
+            "named": true
+          },
+          {
+            "type": "invocation",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "literal",
+            "named": true
+          },
+          {
+            "type": "object_constructor",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "semi_structured",
+            "named": true
+          },
+          {
+            "type": "subquery",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "window_function",
             "named": true
           }
         ]
@@ -17217,6 +17420,20 @@
         "types": [
           {
             "type": "field",
+            "named": true
+          }
+        ]
+      },
+      "visibility": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "keyword_private",
+            "named": true
+          },
+          {
+            "type": "keyword_public",
             "named": true
           }
         ]
@@ -17250,6 +17467,10 @@
           "named": true
         },
         {
+          "type": "keyword_tag",
+          "named": true
+        },
+        {
           "type": "keyword_with",
           "named": true
         },
@@ -17259,6 +17480,10 @@
         },
         {
           "type": "option",
+          "named": true
+        },
+        {
+          "type": "tag_assignment",
           "named": true
         }
       ]
@@ -17405,6 +17630,20 @@
             "named": true
           }
         ]
+      },
+      "visibility": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "keyword_private",
+            "named": true
+          },
+          {
+            "type": "keyword_public",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -17412,7 +17651,15 @@
       "required": true,
       "types": [
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_as",
+          "named": true
+        },
+        {
+          "type": "keyword_using",
           "named": true
         },
         {
@@ -17613,6 +17860,10 @@
           "named": true
         },
         {
+          "type": "keyword_unique",
+          "named": true
+        },
+        {
           "type": "semantic_attribute_option",
           "named": true
         }
@@ -17639,6 +17890,33 @@
     }
   },
   {
+    "type": "semantic_view_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "keyword_dimensions",
+          "named": true
+        },
+        {
+          "type": "keyword_facts",
+          "named": true
+        },
+        {
+          "type": "keyword_metrics",
+          "named": true
+        },
+        {
+          "type": "term",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "semantic_view_option",
     "named": true,
     "fields": {},
@@ -17656,6 +17934,40 @@
         },
         {
           "type": "option",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "semantic_view_source",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "object_reference",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "keyword_semantic_view",
+          "named": true
+        },
+        {
+          "type": "semantic_view_clause",
+          "named": true
+        },
+        {
+          "type": "where",
           "named": true
         }
       ]
@@ -21084,6 +21396,10 @@
     "extra": true
   },
   {
+    "type": "date_time_constant",
+    "named": true
+  },
+  {
     "type": "doubled_quote",
     "named": true
   },
@@ -21876,6 +22192,10 @@
     "named": true
   },
   {
+    "type": "keyword_private",
+    "named": true
+  },
+  {
     "type": "keyword_privileges",
     "named": true
   },
@@ -22085,6 +22405,10 @@
   },
   {
     "type": "keyword_semantic",
+    "named": true
+  },
+  {
+    "type": "keyword_semantic_view",
     "named": true
   },
   {
