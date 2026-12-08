@@ -4411,15 +4411,15 @@ SELECT accounts, allowed_accounts FROM t accounts;
 create or alter on roles and other objects
 ================================================================================
 
-CREATE OR ALTER ROLE r COMMENT = 'Service role';
-CREATE OR ALTER DATABASE ROLE db.r;
-CREATE OR ALTER WAREHOUSE wh WAREHOUSE_SIZE = 'XSMALL';
-CREATE OR ALTER SCHEMA db.sch;
-CREATE OR ALTER TABLE db.sch.t (a INT);
-CREATE OR ALTER SECURE VIEW db.sch.v AS SELECT 1;
-CREATE OR ALTER DYNAMIC TABLE db.sch.d TARGET_LAG = '1 minute' WAREHOUSE = wh AS SELECT 1;
-CREATE OR ALTER TASK tk AS SELECT 1;
-CREATE OR ALTER TAG db.sch.tg;
+CREATE OR ALTER ROLE r2 COMMENT = 'x';
+CREATE OR ALTER DATABASE ROLE db.r2;
+CREATE OR ALTER WAREHOUSE w WAREHOUSE_SIZE = 'XSMALL';
+CREATE OR ALTER SCHEMA db.s;
+CREATE OR ALTER TABLE db.s.t (a INT);
+CREATE OR ALTER SECURE VIEW db.s.v AS SELECT 1;
+CREATE OR ALTER DYNAMIC TABLE db.s.d TARGET_LAG = '1 minute' WAREHOUSE = w AS SELECT 1;
+CREATE OR ALTER TASK k1 AS SELECT 1;
+CREATE OR ALTER TAG db.s.g2;
 
 ---
 
@@ -4554,13 +4554,13 @@ CREATE OR ALTER TAG db.sch.tg;
 alter password policy with several properties
 ================================================================================
 
-ALTER PASSWORD POLICY sec.pw_policy SET
+ALTER PASSWORD POLICY s1.p1 SET
   PASSWORD_MIN_LENGTH = 8
   PASSWORD_MAX_LENGTH = 256
   PASSWORD_MAX_RETRIES = 5
   PASSWORD_HISTORY = 0
-  COMMENT = 'Account-wide password rules.';
-ALTER NETWORK POLICY np SET ALLOWED_IP_LIST = ('192.0.2.1') COMMENT = 'Office';
+  COMMENT = 'x';
+ALTER NETWORK POLICY p2 SET ALLOWED_IP_LIST = ('192.0.2.1') COMMENT = 'x';
 
 ---
 
@@ -4611,58 +4611,58 @@ ALTER NETWORK POLICY np SET ALLOWED_IP_LIST = ('192.0.2.1') COMMENT = 'Office';
 semantic view with expressions, private facts, and verified queries
 ================================================================================
 
-CREATE OR REPLACE SEMANTIC VIEW db.sch.sv_sales
+CREATE OR REPLACE SEMANTIC VIEW db.s.sv1
 TABLES (
-  ord AS db.sch.orders
-    PRIMARY KEY (order_id)
-    WITH SYNONYMS ('orders', 'sales orders')
-    COMMENT = 'One row per order line'
+  t1 AS db.s.o1
+    PRIMARY KEY (c1)
+    WITH SYNONYMS ('x', 'x')
+    COMMENT = 'x'
   ,
-  cust AS db.sch.customers
-    PRIMARY KEY (customer_id)
-    UNIQUE (customer_code)
-    COMMENT = 'Customers'
+  t2 AS db.s.o2
+    PRIMARY KEY (c2)
+    UNIQUE (c3)
+    COMMENT = 'x'
 )
 RELATIONSHIPS (
-  ord_to_cust AS ord(customer_id) REFERENCES cust(customer_id)
+  r1 AS t1(c2) REFERENCES t2(c2)
 )
 FACTS (
-  ord.amount AS ord.unit_price * ord.qty
-    COMMENT = 'Line amount'
+  t1.f1 AS t1.c4 * t1.c5
+    COMMENT = 'x'
   ,
-  ord.direct_qty AS IFF(ord.kind = 'DIRECT', ord.qty, NULL)
+  t1.f2 AS IFF(t1.c6 = 'x', t1.c5, NULL)
   ,
-  PRIVATE ord.month_key AS ord.period
-    COMMENT = 'Input to a metric'
+  PRIVATE t1.f3 AS t1.c7
+    COMMENT = 'x'
 )
 DIMENSIONS (
-  ord.order_month AS DATE_TRUNC('month', ord.order_date)
-    WITH SYNONYMS ('month')
+  t1.d1 AS DATE_TRUNC('x', t1.c8)
+    WITH SYNONYMS ('x')
   ,
-  ord.order_key AS ord.region || '-' || ord.order_no
+  t1.d2 AS t1.c9 || 'x' || t1.c10
   ,
-  ord.rounded AS ROUND(ord.unit_price * ord.qty, 2)
+  t1.d3 AS ROUND(t1.c4 * t1.c5, 2)
   ,
-  ord.open_qty AS GREATEST(COALESCE(ord.qty, 0) - COALESCE(ord.shipped, 0), 0)
+  t1.d4 AS GREATEST(COALESCE(t1.c5, 0) - COALESCE(t1.c11, 0), 0)
 )
 METRICS (
-  units_sold AS (
-    SUM(ord.qty)
-  ) COMMENT = 'Total units'
+  m1 AS (
+    SUM(t1.c5)
+  ) COMMENT = 'x'
   ,
-  revenue AS SUM(ord.unit_price * ord.qty)
+  m2 AS SUM(t1.c4 * t1.c5)
 )
-COMMENT = 'Sales semantic view'
-AI_SQL_GENERATION 'Revenue is the primary measure.'
+COMMENT = 'x'
+AI_SQL_GENERATION 'x'
 AI_VERIFIED_QUERIES (
-  q_revenue AS (
-    QUESTION 'What was revenue by month?'
-    SQL 'SELECT order_month, revenue FROM SEMANTIC_VIEW(db.sch.sv_sales DIMENSIONS order_month METRICS revenue)'
+  q1 AS (
+    QUESTION 'x'
+    SQL 'SELECT d1, m2 FROM SEMANTIC_VIEW(db.s.sv1 DIMENSIONS d1 METRICS m2)'
   )
   ,
-  q_units AS (
-    QUESTION 'How many units sold?'
-    SQL 'SELECT units_sold FROM SEMANTIC_VIEW(db.sch.sv_sales METRICS units_sold)'
+  q2 AS (
+    QUESTION 'x'
+    SQL 'SELECT m1 FROM SEMANTIC_VIEW(db.s.sv1 METRICS m1)'
   )
 );
 
@@ -4942,14 +4942,14 @@ AI_VERIFIED_QUERIES (
 semantic view visibility, metric relationships, tags, and copy grants
 ================================================================================
 
-CREATE OR ALTER SEMANTIC VIEW IF NOT EXISTS db.sch.sv
-TABLES (ord AS db.sch.orders UNIQUE (order_no) UNIQUE (region, order_no))
-FACTS (PUBLIC ord.qty AS ord.qty)
-DIMENSIONS (PUBLIC ord.region AS UPPER(ord.region))
-METRICS (PRIVATE ord.total USING (ord_to_cust) AS SUM(ord.qty))
+CREATE OR ALTER SEMANTIC VIEW IF NOT EXISTS db.s.sv2
+TABLES (t1 AS db.s.o1 UNIQUE (c10) UNIQUE (c9, c10))
+FACTS (PUBLIC t1.c5 AS t1.c5)
+DIMENSIONS (PUBLIC t1.c9 AS UPPER(t1.c9))
+METRICS (PRIVATE t1.m3 USING (r1) AS SUM(t1.c5))
 MAX_STALENESS = 10
-AI_QUESTION_CATEGORIZATION 'Answer only sales questions.'
-WITH TAG (db.sch.owner = 'sales')
+AI_QUESTION_CATEGORIZATION 'x'
+WITH TAG (db.s.g1 = 'x')
 COPY GRANTS;
 
 ---
