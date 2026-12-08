@@ -316,7 +316,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # npm trusted publishing needs npm 11.5.1 or later, which current
-          # Node 24 releases bundle. No registry-url: it would write an
+          # Node 26 releases bundle. No registry-url: it would write an
           # .npmrc that expects a token.
           node-version: '26.x'
       - name: Download the prebuilt native addons
@@ -437,7 +437,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
+          python-version: '3.14'
       - name: Build the source distribution
         if: runner.os == 'Linux'
         run: |
