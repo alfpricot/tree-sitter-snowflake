@@ -9,7 +9,7 @@ A tree-sitter grammar for Snowflake SQL, with Rust, Node, Python, and Go binding
 
 ## Local setup
 
-You need Node 24, Rust 1.90 or later, and a C compiler. On Windows the parse tools under `tools/` build the parser with `gcc`; elsewhere they use the default compiler.
+You need Node 26 (`.nvmrc`), Rust 1.90 or later, and a C compiler. On Windows the parse tools under `tools/` build the parser with `gcc`; elsewhere they use the default compiler.
 
 ```sh
 npm ci --ignore-scripts
