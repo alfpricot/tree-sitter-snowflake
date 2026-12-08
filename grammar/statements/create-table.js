@@ -1,4 +1,4 @@
-import { create_header, paren_list } from '../helpers.js';
+import { create_header, create_or_clause, paren_list } from '../helpers.js';
 
 // Tables, views, materialized views, and dynamic tables.
 export default {
@@ -21,6 +21,7 @@ export default {
     prec.right(
       seq(
         ...create_header($, $.keyword_table, {
+          or_alter: true,
           modifiers: [
             repeat(
               choice(
@@ -87,7 +88,10 @@ export default {
   create_view: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_view, { modifiers: [optional($.keyword_secure)] }),
+        ...create_header($, $.keyword_view, {
+          modifiers: [optional($.keyword_secure)],
+          or_alter: true,
+        }),
         optional(paren_list($.view_column, true)),
         repeat($.view_option),
         $.keyword_as,
@@ -131,7 +135,7 @@ export default {
     prec.right(
       seq(
         $.keyword_create,
-        optional($._or_replace),
+        optional(create_or_clause($, true)),
         $.keyword_dynamic,
         $.keyword_table,
         field('name', $.object_reference),

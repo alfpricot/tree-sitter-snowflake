@@ -160,7 +160,7 @@ export default {
   create_tag: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_tag),
+        ...create_header($, $.keyword_tag, { or_alter: true }),
         optional(seq($.identifier, comma_list(alias($._single_quote_string, $.literal), true))),
         repeat($.option),
       ),

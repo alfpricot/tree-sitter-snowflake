@@ -246,6 +246,7 @@ export default {
   keyword_future: (_) => make_keyword('future'),
   keyword_share: (_) => make_keyword('share'),
   keyword_public: (_) => make_keyword('public'),
+  keyword_private: (_) => make_keyword('private'),
   keyword_imported: (_) => make_keyword('imported'),
   keyword_ownership: (_) => make_keyword('ownership'),
   keyword_modify: (_) => make_keyword('modify'),

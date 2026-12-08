@@ -108,8 +108,14 @@ export default {
       ),
     ),
 
-  // CALL proc(args)
-  call_statement: ($) => seq($.keyword_call, $.invocation),
+  // CALL proc(args) [INTO :var] — INTO stores the return value in a
+  // Snowflake Scripting variable.
+  call_statement: ($) =>
+    seq(
+      $.keyword_call,
+      $.invocation,
+      optional(seq($.keyword_into, field('target', $.bind_variable))),
+    ),
 
   // BEGIN [WORK | TRANSACTION] / START TRANSACTION — the transaction
   // statement, distinct from the Snowflake Scripting `block`.

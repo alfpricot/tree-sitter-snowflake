@@ -4406,3 +4406,730 @@ SELECT accounts, allowed_accounts FROM t accounts;
         (object_reference
           (identifier))
         (identifier)))))
+
+================================================================================
+create or alter on roles and other objects
+================================================================================
+
+CREATE OR ALTER ROLE r2 COMMENT = 'x';
+CREATE OR ALTER DATABASE ROLE db.r2;
+CREATE OR ALTER WAREHOUSE w WAREHOUSE_SIZE = 'XSMALL';
+CREATE OR ALTER SCHEMA db.s;
+CREATE OR ALTER TABLE db.s.t (a INT);
+CREATE OR ALTER SECURE VIEW db.s.v AS SELECT 1;
+CREATE OR ALTER DYNAMIC TABLE db.s.d TARGET_LAG = '1 minute' WAREHOUSE = w AS SELECT 1;
+CREATE OR ALTER TASK k1 AS SELECT 1;
+CREATE OR ALTER TAG db.s.g2;
+
+---
+
+(program
+  (statement
+    (create_role
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_role)
+      (identifier)
+      (option
+        (identifier)
+        (literal
+          (literal)))))
+  (statement
+    (create_database_role
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_database)
+      (keyword_role)
+      (object_reference
+        (identifier)
+        (identifier))))
+  (statement
+    (create_warehouse
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_warehouse)
+      (object_reference
+        (identifier))
+      (option
+        (identifier)
+        (literal
+          (literal)))))
+  (statement
+    (create_schema
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_schema)
+      (object_reference
+        (identifier)
+        (identifier))))
+  (statement
+    (create_table
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_table)
+      (object_reference
+        (identifier)
+        (identifier)
+        (identifier))
+      (column_definitions
+        (column_definition
+          (identifier)
+          (keyword_int)))))
+  (statement
+    (create_view
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_secure)
+      (keyword_view)
+      (object_reference
+        (identifier)
+        (identifier)
+        (identifier))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_dynamic_table
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_dynamic)
+      (keyword_table)
+      (object_reference
+        (identifier)
+        (identifier)
+        (identifier))
+      (option
+        (identifier)
+        (literal
+          (literal)))
+      (option
+        (identifier)
+        (object_reference
+          (identifier)))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_task
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_task)
+      (object_reference
+        (identifier))
+      (keyword_as)
+      (statement
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_tag
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_tag)
+      (object_reference
+        (identifier)
+        (identifier)
+        (identifier)))))
+
+================================================================================
+alter password policy with several properties
+================================================================================
+
+ALTER PASSWORD POLICY s1.p1 SET
+  PASSWORD_MIN_LENGTH = 8
+  PASSWORD_MAX_LENGTH = 256
+  PASSWORD_MAX_RETRIES = 5
+  PASSWORD_HISTORY = 0
+  COMMENT = 'x';
+ALTER NETWORK POLICY p2 SET ALLOWED_IP_LIST = ('192.0.2.1') COMMENT = 'x';
+
+---
+
+(program
+  (statement
+    (alter_policy
+      (keyword_alter)
+      (keyword_password)
+      (keyword_policy)
+      (object_reference
+        (identifier)
+        (identifier))
+      (keyword_set)
+      (option
+        (identifier)
+        (literal))
+      (option
+        (identifier)
+        (literal))
+      (option
+        (identifier)
+        (literal))
+      (option
+        (identifier)
+        (literal))
+      (option
+        (identifier)
+        (literal
+          (literal)))))
+  (statement
+    (alter_policy
+      (keyword_alter)
+      (keyword_network)
+      (keyword_policy)
+      (object_reference
+        (identifier))
+      (keyword_set)
+      (option
+        (identifier)
+        (literal
+          (literal)))
+      (option
+        (identifier)
+        (literal
+          (literal))))))
+
+================================================================================
+semantic view with expressions, private facts, and verified queries
+================================================================================
+
+CREATE OR REPLACE SEMANTIC VIEW db.s.sv1
+TABLES (
+  t1 AS db.s.o1
+    PRIMARY KEY (c1)
+    WITH SYNONYMS ('x', 'x')
+    COMMENT = 'x'
+  ,
+  t2 AS db.s.o2
+    PRIMARY KEY (c2)
+    UNIQUE (c3)
+    COMMENT = 'x'
+)
+RELATIONSHIPS (
+  r1 AS t1(c2) REFERENCES t2(c2)
+)
+FACTS (
+  t1.f1 AS t1.c4 * t1.c5
+    COMMENT = 'x'
+  ,
+  t1.f2 AS IFF(t1.c6 = 'x', t1.c5, NULL)
+  ,
+  PRIVATE t1.f3 AS t1.c7
+    COMMENT = 'x'
+)
+DIMENSIONS (
+  t1.d1 AS DATE_TRUNC('x', t1.c8)
+    WITH SYNONYMS ('x')
+  ,
+  t1.d2 AS t1.c9 || 'x' || t1.c10
+  ,
+  t1.d3 AS ROUND(t1.c4 * t1.c5, 2)
+  ,
+  t1.d4 AS GREATEST(COALESCE(t1.c5, 0) - COALESCE(t1.c11, 0), 0)
+)
+METRICS (
+  m1 AS (
+    SUM(t1.c5)
+  ) COMMENT = 'x'
+  ,
+  m2 AS SUM(t1.c4 * t1.c5)
+)
+COMMENT = 'x'
+AI_SQL_GENERATION 'x'
+AI_VERIFIED_QUERIES (
+  q1 AS (
+    QUESTION 'x'
+    SQL 'SELECT d1, m2 FROM SEMANTIC_VIEW(db.s.sv1 DIMENSIONS d1 METRICS m2)'
+  )
+  ,
+  q2 AS (
+    QUESTION 'x'
+    SQL 'SELECT m1 FROM SEMANTIC_VIEW(db.s.sv1 METRICS m1)'
+  )
+);
+
+---
+
+(program
+  (statement
+    (create_semantic_view
+      (keyword_create)
+      (keyword_or)
+      (keyword_replace)
+      (keyword_semantic)
+      (keyword_view)
+      (object_reference
+        (identifier)
+        (identifier)
+        (identifier))
+      (semantic_tables_section
+        (keyword_tables)
+        (semantic_table
+          (identifier)
+          (keyword_as)
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))
+          (keyword_primary)
+          (keyword_key)
+          (identifier)
+          (semantic_attribute_option
+            (keyword_with)
+            (identifier)
+            (literal)
+            (literal))
+          (semantic_attribute_option
+            (option
+              (identifier)
+              (literal
+                (literal)))))
+        (semantic_table
+          (identifier)
+          (keyword_as)
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))
+          (keyword_primary)
+          (keyword_key)
+          (identifier)
+          (keyword_unique)
+          (identifier)
+          (semantic_attribute_option
+            (option
+              (identifier)
+              (literal
+                (literal))))))
+      (semantic_relationships_section
+        (keyword_relationships)
+        (semantic_relationship
+          (identifier)
+          (keyword_as)
+          (identifier)
+          (identifier)
+          (keyword_references)
+          (identifier)
+          (identifier)))
+      (semantic_facts_section
+        (keyword_facts)
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (binary_expression
+            (field
+              (object_reference
+                (identifier))
+              (identifier))
+            (field
+              (object_reference
+                (identifier))
+              (identifier)))
+          (semantic_attribute_option
+            (option
+              (identifier)
+              (literal
+                (literal)))))
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (binary_expression
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))
+              (literal
+                (literal)))
+            (field
+              (object_reference
+                (identifier))
+              (identifier))
+            (literal
+              (keyword_null))))
+        (semantic_attribute
+          (keyword_private)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (semantic_attribute_option
+            (option
+              (identifier)
+              (literal
+                (literal))))))
+      (semantic_dimensions_section
+        (keyword_dimensions)
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (literal
+              (literal))
+            (field
+              (object_reference
+                (identifier))
+              (identifier)))
+          (semantic_attribute_option
+            (keyword_with)
+            (identifier)
+            (literal)))
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (binary_expression
+            (binary_expression
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))
+              (op_concat)
+              (literal
+                (literal)))
+            (op_concat)
+            (field
+              (object_reference
+                (identifier))
+              (identifier))))
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (binary_expression
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))
+              (field
+                (object_reference
+                  (identifier))
+                (identifier)))
+            (literal)))
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (binary_expression
+              (invocation
+                (object_reference
+                  (identifier))
+                (field
+                  (object_reference
+                    (identifier))
+                  (identifier))
+                (literal))
+              (invocation
+                (object_reference
+                  (identifier))
+                (field
+                  (object_reference
+                    (identifier))
+                  (identifier))
+                (literal)))
+            (literal))))
+      (semantic_metrics_section
+        (keyword_metrics)
+        (semantic_metric
+          (identifier)
+          (keyword_as)
+          (parenthesized_expression
+            (invocation
+              (object_reference
+                (identifier))
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))))
+          (semantic_attribute_option
+            (option
+              (identifier)
+              (literal
+                (literal)))))
+        (semantic_metric
+          (identifier)
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (binary_expression
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))))))
+      (semantic_view_option
+        (option
+          (identifier)
+          (literal
+            (literal))))
+      (semantic_view_option
+        (identifier)
+        (literal))
+      (semantic_queries_section
+        (keyword_ai_verified_queries)
+        (semantic_query
+          (identifier)
+          (keyword_as)
+          (identifier)
+          (literal
+            (literal))
+          (identifier)
+          (literal
+            (literal)))
+        (semantic_query
+          (identifier)
+          (keyword_as)
+          (identifier)
+          (literal
+            (literal))
+          (identifier)
+          (literal
+            (literal)))))))
+
+================================================================================
+semantic view visibility, metric relationships, tags, and copy grants
+================================================================================
+
+CREATE OR ALTER SEMANTIC VIEW IF NOT EXISTS db.s.sv2
+TABLES (t1 AS db.s.o1 UNIQUE (c10) UNIQUE (c9, c10))
+FACTS (PUBLIC t1.c5 AS t1.c5)
+DIMENSIONS (PUBLIC t1.c9 AS UPPER(t1.c9))
+METRICS (PRIVATE t1.m3 USING (r1) AS SUM(t1.c5))
+MAX_STALENESS = 10
+AI_QUESTION_CATEGORIZATION 'x'
+WITH TAG (db.s.g1 = 'x')
+COPY GRANTS;
+
+---
+
+(program
+  (statement
+    (create_semantic_view
+      (keyword_create)
+      (keyword_or)
+      (keyword_alter)
+      (keyword_semantic)
+      (keyword_view)
+      (keyword_if)
+      (keyword_not)
+      (keyword_exists)
+      (object_reference
+        (identifier)
+        (identifier)
+        (identifier))
+      (semantic_tables_section
+        (keyword_tables)
+        (semantic_table
+          (identifier)
+          (keyword_as)
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))
+          (keyword_unique)
+          (identifier)
+          (keyword_unique)
+          (identifier)
+          (identifier)))
+      (semantic_facts_section
+        (keyword_facts)
+        (semantic_attribute
+          (keyword_public)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))))
+      (semantic_dimensions_section
+        (keyword_dimensions)
+        (semantic_attribute
+          (keyword_public)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (field
+              (object_reference
+                (identifier))
+              (identifier)))))
+      (semantic_metrics_section
+        (keyword_metrics)
+        (semantic_metric
+          (keyword_private)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_using)
+          (identifier)
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (field
+              (object_reference
+                (identifier))
+              (identifier)))))
+      (semantic_view_option
+        (option
+          (identifier)
+          (literal)))
+      (semantic_view_option
+        (identifier)
+        (literal))
+      (keyword_with)
+      (keyword_tag)
+      (tag_assignment
+        (object_reference
+          (identifier)
+          (identifier)
+          (identifier))
+        (literal))
+      (keyword_copy)
+      (keyword_grants))))
+
+================================================================================
+semantic view items named public or private
+================================================================================
+
+CREATE SEMANTIC VIEW v
+  TABLES (public AS db.s.t)
+  FACTS (public.x AS public.y, PRIVATE public.z AS public.z)
+  DIMENSIONS (PUBLIC.T2.C2 AS public.d)
+  METRICS (private AS SUM(public.x), PUBLIC public AS COUNT(*));
+
+---
+
+(program
+  (statement
+    (create_semantic_view
+      (keyword_create)
+      (keyword_semantic)
+      (keyword_view)
+      (object_reference
+        (identifier))
+      (semantic_tables_section
+        (keyword_tables)
+        (semantic_table
+          (identifier)
+          (keyword_as)
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))))
+      (semantic_facts_section
+        (keyword_facts)
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier)))
+        (semantic_attribute
+          (keyword_private)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))))
+      (semantic_dimensions_section
+        (keyword_dimensions)
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier)
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (object_reference
+              (identifier))
+            (identifier))))
+      (semantic_metrics_section
+        (keyword_metrics)
+        (semantic_metric
+          (identifier)
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (field
+              (object_reference
+                (identifier))
+              (identifier))))
+        (semantic_metric
+          (keyword_public)
+          (identifier)
+          (keyword_as)
+          (invocation
+            (object_reference
+              (identifier))
+            (all_fields)))))))

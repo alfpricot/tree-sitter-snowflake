@@ -16,7 +16,7 @@ export default {
   create_task: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_task),
+        ...create_header($, $.keyword_task, { or_alter: true }),
         repeat(choice($._with_tag, $._with_contact, $.task_option)),
         $.keyword_as,
         field('body', $.statement),
