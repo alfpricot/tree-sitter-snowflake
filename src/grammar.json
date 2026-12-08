@@ -1284,10 +1284,6 @@
       "type": "PATTERN",
       "value": "[mM][eE][tT][rR][iI][cC][sS]"
     },
-    "keyword_semantic_view": {
-      "type": "PATTERN",
-      "value": "[sS][eE][mM][aA][nN][tT][iI][cC][__][vV][iI][eE][wW]"
-    },
     "keyword_ai_verified_queries": {
       "type": "PATTERN",
       "value": "[aA][iI][__][vV][eE][rR][iI][fF][iI][eE][dD][__][qQ][uU][eE][rR][iI][eE][sS]"
@@ -29666,11 +29662,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "keyword_semantic_view"
-        },
-        {
-          "type": "STRING",
-          "value": "("
+          "name": "_semantic_view_open"
         },
         {
           "type": "FIELD",
@@ -29701,6 +29693,26 @@
           "value": ")"
         }
       ]
+    },
+    "_semantic_view_open": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[sS][eE][mM][aA][nN][tT][iI][cC]_[vV][iI][eE][wW]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\s*"
+          },
+          {
+            "type": "STRING",
+            "value": "("
+          }
+        ]
+      }
     },
     "semantic_view_clause": {
       "type": "SEQ",

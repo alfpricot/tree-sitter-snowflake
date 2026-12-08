@@ -555,7 +555,6 @@ keyword_security
 keyword_seed
 keyword_select
 keyword_semantic
-keyword_semantic_view
 keyword_sequence
 keyword_service
 keyword_session

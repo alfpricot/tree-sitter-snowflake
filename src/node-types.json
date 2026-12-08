@@ -17956,12 +17956,8 @@
     },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
-        {
-          "type": "keyword_semantic_view",
-          "named": true
-        },
         {
           "type": "semantic_view_clause",
           "named": true
@@ -22405,10 +22401,6 @@
   },
   {
     "type": "keyword_semantic",
-    "named": true
-  },
-  {
-    "type": "keyword_semantic_view",
     "named": true
   },
   {

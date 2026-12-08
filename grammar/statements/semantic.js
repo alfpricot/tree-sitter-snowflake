@@ -144,12 +144,19 @@ export default {
   // an optional alias. The clauses are taken in any order, as in CREATE.
   semantic_view_source: ($) =>
     seq(
-      $.keyword_semantic_view,
-      '(',
+      $._semantic_view_open,
       field('name', $.object_reference),
       repeat(choice($.semantic_view_clause, $.where)),
       ')',
     ),
+
+  // `SEMANTIC_VIEW(` as one token. SEMANTIC_VIEW is not reserved, and a
+  // keyword valid at the start of a relation would take every table named
+  // `semantic_view`, since keyword extraction prefers the keyword wherever
+  // both fit. Taking the `(` into the token makes the source apply only
+  // when the parenthesis follows; a bare word stays an identifier.
+  _semantic_view_open: (_) =>
+    token(seq(/[sS][eE][mM][aA][nN][tT][iI][cC]_[vV][iI][eE][wW]/, /\s*/, '(')),
 
   semantic_view_clause: ($) =>
     seq(choice($.keyword_metrics, $.keyword_facts, $.keyword_dimensions), comma_list($.term, true)),
