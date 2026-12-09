@@ -64,6 +64,7 @@ export default {
             // FOREIGN KEY is optional in an inline constraint:
             // `a INT REFERENCES u (id)`.
             alias($._inline_referential_clause, $.referential_clause),
+            $._check_constraint,
           ),
         ),
         seq(
@@ -99,10 +100,20 @@ export default {
 
   _not_enforced: ($) => seq($.keyword_not, $.keyword_enforced),
 
+  // CHECK (expr) [ENABLE {VALIDATE | NOVALIDATE}], inline, table-level, or
+  // added by ALTER TABLE. It takes none of the referential properties.
+  _check_constraint: ($) =>
+    prec.right(
+      seq(
+        $.keyword_check,
+        wrapped_in_parenthesis(field('condition', $._expression)),
+        optional(seq($.keyword_enable, choice($.keyword_validate, $.keyword_novalidate))),
+      ),
+    ),
+
   // Snowflake accepts and ignores referential constraints; it never
-  // enforces them, and CHECK constraints are not part of the dialect at
-  // all, so they are deliberately absent. The clause's shape is in the
-  // referential_clause function at the top of this file.
+  // enforces them. The clause's shape is in the referential_clause function
+  // at the top of this file.
   referential_clause: ($) => referential_clause($, true),
 
   // The bare inline form (`a INT REFERENCES u (id)`) leaves a trailing
@@ -149,6 +160,7 @@ export default {
             paren_list($.identifier, true),
             $.referential_clause,
           ),
+          $._check_constraint,
         ),
       ),
     ),

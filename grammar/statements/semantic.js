@@ -69,6 +69,7 @@ export default {
             $.semantic_metrics_section,
             $.semantic_queries_section,
             $.semantic_view_option,
+            $.semantic_extension,
             $._with_tag,
             seq($.keyword_copy, $.keyword_grants),
           ),
@@ -81,6 +82,10 @@ export default {
   // interleave, so they share one repeat.
   semantic_view_option: ($) =>
     choice($.option, seq($.identifier, alias($._single_quote_string, $.literal))),
+
+  // WITH EXTENSION (CA = '..') — the metadata block a view's exported DDL
+  // carries after its sections.
+  semantic_extension: ($) => seq($.keyword_with, $.keyword_extension, $._paren_options),
 
   semantic_tables_section: ($) => seq($.keyword_tables, paren_list($.semantic_table, true)),
 

@@ -922,6 +922,22 @@
       "type": "PATTERN",
       "value": "[rR][eE][lL][yY]"
     },
+    "keyword_check": {
+      "type": "PATTERN",
+      "value": "[cC][hH][eE][cC][kK]"
+    },
+    "keyword_validate": {
+      "type": "PATTERN",
+      "value": "[vV][aA][lL][iI][dD][aA][tT][eE]"
+    },
+    "keyword_novalidate": {
+      "type": "PATTERN",
+      "value": "[nN][oO][vV][aA][lL][iI][dD][aA][tT][eE]"
+    },
+    "keyword_extension": {
+      "type": "PATTERN",
+      "value": "[eE][xX][tT][eE][nN][sS][iI][oO][nN]"
+    },
     "keyword_simple": {
       "type": "PATTERN",
       "value": "[sS][iI][mM][pP][lL][eE]"
@@ -2536,6 +2552,10 @@
                     },
                     "named": true,
                     "value": "referential_clause"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_check_constraint"
                   }
                 ]
               }
@@ -2785,6 +2805,70 @@
           "name": "keyword_enforced"
         }
       ]
+    },
+    "_check_constraint": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "keyword_check"
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "("
+              },
+              {
+                "type": "FIELD",
+                "name": "condition",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "STRING",
+                "value": ")"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "keyword_enable"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "keyword_validate"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "keyword_novalidate"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
     },
     "referential_clause": {
       "type": "PREC_RIGHT",
@@ -3360,6 +3444,10 @@
                     "name": "referential_clause"
                   }
                 ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_check_constraint"
               }
             ]
           }
@@ -16079,6 +16167,10 @@
                   "name": "referential_clause"
                 }
               ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_check_constraint"
             }
           ]
         }
@@ -28737,6 +28829,10 @@
                 },
                 {
                   "type": "SYMBOL",
+                  "name": "semantic_extension"
+                },
+                {
+                  "type": "SYMBOL",
                   "name": "_with_tag"
                 },
                 {
@@ -28782,6 +28878,23 @@
               "value": "literal"
             }
           ]
+        }
+      ]
+    },
+    "semantic_extension": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "keyword_with"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "keyword_extension"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_paren_options"
         }
       ]
     },

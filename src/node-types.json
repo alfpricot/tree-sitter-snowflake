@@ -5042,6 +5042,92 @@
     "type": "column_definition",
     "named": true,
     "fields": {
+      "condition": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "array_constructor",
+            "named": true
+          },
+          {
+            "type": "between_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bind_variable",
+            "named": true
+          },
+          {
+            "type": "case",
+            "named": true
+          },
+          {
+            "type": "cast",
+            "named": true
+          },
+          {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "exists",
+            "named": true
+          },
+          {
+            "type": "extract_expression",
+            "named": true
+          },
+          {
+            "type": "field",
+            "named": true
+          },
+          {
+            "type": "identifier_function",
+            "named": true
+          },
+          {
+            "type": "invocation",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "literal",
+            "named": true
+          },
+          {
+            "type": "object_constructor",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "semi_structured",
+            "named": true
+          },
+          {
+            "type": "subquery",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "window_function",
+            "named": true
+          }
+        ]
+      },
       "expression": {
         "multiple": true,
         "required": false,
@@ -5486,6 +5572,10 @@
           "named": true
         },
         {
+          "type": "keyword_check",
+          "named": true
+        },
+        {
           "type": "keyword_collate",
           "named": true
         },
@@ -5499,6 +5589,10 @@
         },
         {
           "type": "keyword_default",
+          "named": true
+        },
+        {
+          "type": "keyword_enable",
           "named": true
         },
         {
@@ -5527,6 +5621,10 @@
         },
         {
           "type": "keyword_not",
+          "named": true
+        },
+        {
+          "type": "keyword_novalidate",
           "named": true
         },
         {
@@ -5563,6 +5661,10 @@
         },
         {
           "type": "keyword_using",
+          "named": true
+        },
+        {
+          "type": "keyword_validate",
           "named": true
         },
         {
@@ -5798,7 +5900,94 @@
   {
     "type": "constraint_action",
     "named": true,
-    "fields": {},
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "array_constructor",
+            "named": true
+          },
+          {
+            "type": "between_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bind_variable",
+            "named": true
+          },
+          {
+            "type": "case",
+            "named": true
+          },
+          {
+            "type": "cast",
+            "named": true
+          },
+          {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "exists",
+            "named": true
+          },
+          {
+            "type": "extract_expression",
+            "named": true
+          },
+          {
+            "type": "field",
+            "named": true
+          },
+          {
+            "type": "identifier_function",
+            "named": true
+          },
+          {
+            "type": "invocation",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "literal",
+            "named": true
+          },
+          {
+            "type": "object_constructor",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "semi_structured",
+            "named": true
+          },
+          {
+            "type": "subquery",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "window_function",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -5812,7 +6001,15 @@
           "named": true
         },
         {
+          "type": "keyword_check",
+          "named": true
+        },
+        {
           "type": "keyword_constraint",
+          "named": true
+        },
+        {
+          "type": "keyword_enable",
           "named": true
         },
         {
@@ -5832,11 +6029,19 @@
           "named": true
         },
         {
+          "type": "keyword_novalidate",
+          "named": true
+        },
+        {
           "type": "keyword_primary",
           "named": true
         },
         {
           "type": "keyword_unique",
+          "named": true
+        },
+        {
+          "type": "keyword_validate",
           "named": true
         },
         {
@@ -8137,6 +8342,10 @@
         },
         {
           "type": "semantic_dimensions_section",
+          "named": true
+        },
+        {
+          "type": "semantic_extension",
           "named": true
         },
         {
@@ -17509,6 +17718,29 @@
     }
   },
   {
+    "type": "semantic_extension",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "keyword_extension",
+          "named": true
+        },
+        {
+          "type": "keyword_with",
+          "named": true
+        },
+        {
+          "type": "option",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "semantic_facts_section",
     "named": true,
     "fields": {},
@@ -19155,6 +19387,92 @@
     "type": "table_constraint",
     "named": true,
     "fields": {
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "array_constructor",
+            "named": true
+          },
+          {
+            "type": "between_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "bind_variable",
+            "named": true
+          },
+          {
+            "type": "case",
+            "named": true
+          },
+          {
+            "type": "cast",
+            "named": true
+          },
+          {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "exists",
+            "named": true
+          },
+          {
+            "type": "extract_expression",
+            "named": true
+          },
+          {
+            "type": "field",
+            "named": true
+          },
+          {
+            "type": "identifier_function",
+            "named": true
+          },
+          {
+            "type": "invocation",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "literal",
+            "named": true
+          },
+          {
+            "type": "object_constructor",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "semi_structured",
+            "named": true
+          },
+          {
+            "type": "subquery",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "window_function",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": false,
@@ -19175,7 +19493,15 @@
           "named": true
         },
         {
+          "type": "keyword_check",
+          "named": true
+        },
+        {
           "type": "keyword_constraint",
+          "named": true
+        },
+        {
+          "type": "keyword_enable",
           "named": true
         },
         {
@@ -19199,6 +19525,10 @@
           "named": true
         },
         {
+          "type": "keyword_novalidate",
+          "named": true
+        },
+        {
           "type": "keyword_primary",
           "named": true
         },
@@ -19208,6 +19538,10 @@
         },
         {
           "type": "keyword_unique",
+          "named": true
+        },
+        {
+          "type": "keyword_validate",
           "named": true
         },
         {
@@ -21544,6 +21878,10 @@
     "named": true
   },
   {
+    "type": "keyword_check",
+    "named": true
+  },
+  {
     "type": "keyword_clone",
     "named": true
   },
@@ -21729,6 +22067,10 @@
   },
   {
     "type": "keyword_explain",
+    "named": true
+  },
+  {
+    "type": "keyword_extension",
     "named": true
   },
   {
@@ -22061,6 +22403,10 @@
   },
   {
     "type": "keyword_notification",
+    "named": true
+  },
+  {
+    "type": "keyword_novalidate",
     "named": true
   },
   {
@@ -22601,6 +22947,10 @@
   },
   {
     "type": "keyword_using",
+    "named": true
+  },
+  {
+    "type": "keyword_validate",
     "named": true
   },
   {
