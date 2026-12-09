@@ -209,6 +209,7 @@ export default {
         ),
         seq($.keyword_unique, paren_list($.identifier, true), optional($._not_enforced)),
         seq($.keyword_foreign, $.keyword_key, paren_list($.identifier, true), $.referential_clause),
+        $._check_constraint,
       ),
     ),
 

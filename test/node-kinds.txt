@@ -328,6 +328,7 @@ keyword_case
 keyword_cast
 keyword_changes
 keyword_char
+keyword_check
 keyword_clone
 keyword_close
 keyword_cluster
@@ -382,6 +383,7 @@ keyword_execute
 keyword_execute_as
 keyword_exists
 keyword_explain
+keyword_extension
 keyword_external
 keyword_extract
 keyword_facts
@@ -469,6 +471,7 @@ keyword_none
 keyword_not
 keyword_notebook
 keyword_notification
+keyword_novalidate
 keyword_null
 keyword_nulls
 keyword_number
@@ -608,6 +611,7 @@ keyword_usage
 keyword_use
 keyword_user
 keyword_using
+keyword_validate
 keyword_values
 keyword_varchar
 keyword_variant
@@ -735,6 +739,7 @@ semantic_attribute.name
 semantic_attribute.visibility
 semantic_attribute_option
 semantic_dimensions_section
+semantic_extension
 semantic_facts_section
 semantic_metric
 semantic_metric.name
