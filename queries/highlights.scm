@@ -198,6 +198,7 @@
   (keyword_future)
   (keyword_share)
   (keyword_public)
+  (keyword_private)
   (keyword_to)
   (keyword_from)
   (keyword_all)

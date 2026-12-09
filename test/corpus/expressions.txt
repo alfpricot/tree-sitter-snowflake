@@ -1050,3 +1050,76 @@ SELECT a LIKE 'x%' RLIKE 'y', b LIKE c LIKE d FROM t;
       (relation
         (object_reference
           (identifier))))))
+
+================================================================================
+date, time, and timestamp constants
+================================================================================
+
+SELECT 1 FROM t WHERE d >= DATE '2024-01-01';
+SELECT TIME '10:00:00', TIMESTAMP '2024-01-01 10:00:00', date'2024-02-01' FROM t;
+SELECT date, time, timestamp FROM t WHERE date > time;
+
+---
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier)))
+      (where
+        (keyword_where)
+        (binary_expression
+          (field
+            (identifier))
+          (literal
+            (date_time_constant))))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal
+            (date_time_constant)))
+        (term
+          (literal
+            (date_time_constant)))
+        (term
+          (literal
+            (date_time_constant)))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier)))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (field
+            (identifier)))
+        (term
+          (field
+            (identifier)))
+        (term
+          (field
+            (identifier)))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier)))
+      (where
+        (keyword_where)
+        (binary_expression
+          (field
+            (identifier))
+          (field
+            (identifier)))))))

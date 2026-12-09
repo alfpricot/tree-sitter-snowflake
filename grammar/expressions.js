@@ -373,7 +373,23 @@ export default {
         $.keyword_true,
         $.keyword_false,
         $.interval,
+        $.date_time_constant,
         '?',
+      ),
+    ),
+
+  // DATE '2024-01-01', TIME '10:00:00', TIMESTAMP '2024-01-01 10:00:00' —
+  // Snowflake's date and time constants. One token, type word and string
+  // together: a separate DATE keyword valid at expression start would take
+  // every column named `date`, since keyword extraction prefers the
+  // keyword wherever both fit. Only the three words Snowflake documents
+  // take this form.
+  date_time_constant: (_) =>
+    token(
+      seq(
+        choice(/[dD][aA][tT][eE]/, /[tT][iI][mM][eE]/, /[tT][iI][mM][eE][sS][tT][aA][mM][pP]/),
+        /\s*/,
+        /'([^'\\]|\\.|'')*'/,
       ),
     ),
 

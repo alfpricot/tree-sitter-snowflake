@@ -51,15 +51,26 @@ export function paren_list(field, requireFirst) {
 // most CREATE statements open with. Returns the sequence members, so a
 // caller spreads them into its own `seq`. `kind` is one rule or a list of
 // them. Statements that take no IF NOT EXISTS spell their header out.
-export function create_header($, kind, { modifiers = [], name = $.object_reference } = {}) {
+// `or_alter` also takes CREATE OR ALTER, which Snowflake accepts only for
+// some object types: set it for those alone.
+export function create_header(
+  $,
+  kind,
+  { modifiers = [], name = $.object_reference, or_alter = false } = {},
+) {
   return [
     $.keyword_create,
-    optional($._or_replace),
+    optional(create_or_clause($, or_alter)),
     ...modifiers,
     ...[kind].flat(),
     optional($._if_not_exists),
     field('name', name),
   ];
+}
+
+// OR REPLACE, or either of OR REPLACE and OR ALTER when `or_alter` is set.
+export function create_or_clause($, or_alter) {
+  return or_alter ? choice($._or_replace, $._or_alter) : $._or_replace;
 }
 
 // The `SET TAG tag = 'value', ... | UNSET TAG tag, ...` pair the ALTER

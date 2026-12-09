@@ -2149,3 +2149,200 @@ SELECT share, secret FROM t;
       (relation
         (object_reference
           (identifier))))))
+
+================================================================================
+semantic_view table function
+================================================================================
+
+SELECT s.order_month, s.revenue
+FROM SEMANTIC_VIEW(
+    db.sch.sv_sales
+    DIMENSIONS order_month
+    METRICS revenue, units_sold
+) s;
+SELECT * FROM SEMANTIC_VIEW(db.sch.sv_sales METRICS ord.* DIMENSIONS ord.region AS r WHERE ord.region = 'EU');
+SELECT * FROM SEMANTIC_VIEW(db.sch.sv_sales FACTS ord.amount, UPPER(ord.region));
+
+---
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (field
+            (object_reference
+              (identifier))
+            (identifier)))
+        (term
+          (field
+            (object_reference
+              (identifier))
+            (identifier)))))
+    (from
+      (keyword_from)
+      (relation
+        (semantic_view_source
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))
+          (semantic_view_clause
+            (keyword_dimensions)
+            (term
+              (field
+                (identifier))))
+          (semantic_view_clause
+            (keyword_metrics)
+            (term
+              (field
+                (identifier)))
+            (term
+              (field
+                (identifier)))))
+        (identifier))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (all_fields))))
+    (from
+      (keyword_from)
+      (relation
+        (semantic_view_source
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))
+          (semantic_view_clause
+            (keyword_metrics)
+            (term
+              (all_fields
+                (object_reference
+                  (identifier)))))
+          (semantic_view_clause
+            (keyword_dimensions)
+            (term
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))
+              (keyword_as)
+              (identifier)))
+          (where
+            (keyword_where)
+            (binary_expression
+              (field
+                (object_reference
+                  (identifier))
+                (identifier))
+              (literal
+                (literal))))))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (all_fields))))
+    (from
+      (keyword_from)
+      (relation
+        (semantic_view_source
+          (object_reference
+            (identifier)
+            (identifier)
+            (identifier))
+          (semantic_view_clause
+            (keyword_facts)
+            (term
+              (field
+                (object_reference
+                  (identifier))
+                (identifier)))
+            (term
+              (invocation
+                (object_reference
+                  (identifier))
+                (field
+                  (object_reference
+                    (identifier))
+                  (identifier))))))))))
+
+================================================================================
+semantic_view and private as ordinary identifiers
+================================================================================
+
+SELECT * FROM semantic_view;
+SELECT semantic_view FROM t;
+SELECT private, t.private FROM t;
+CREATE TABLE private (private INT);
+SELECT * FROM t AS private;
+
+---
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (all_fields))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier)))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (field
+            (identifier)))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier)))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (field
+            (identifier)))
+        (term
+          (field
+            (object_reference
+              (identifier))
+            (identifier)))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier)))))
+  (statement
+    (create_table
+      (keyword_create)
+      (keyword_table)
+      (object_reference
+        (identifier))
+      (column_definitions
+        (column_definition
+          (identifier)
+          (keyword_int)))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (all_fields))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier))
+        (keyword_as)
+        (identifier)))))

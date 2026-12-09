@@ -9,7 +9,10 @@ export default {
   create_stage: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_stage, { modifiers: [optional($.keyword_temporary)] }),
+        ...create_header($, $.keyword_stage, {
+          modifiers: [optional($.keyword_temporary)],
+          or_alter: true,
+        }),
         // WITH may also introduce an option: WITH DIRECTORY = (...).
         repeat(choice($._with_tag, seq($.keyword_with, $.option), $.option)),
       ),
@@ -17,7 +20,12 @@ export default {
 
   // CREATE [OR REPLACE] FILE FORMAT name TYPE = csv [options ...]
   create_file_format: ($) =>
-    prec.right(seq(...create_header($, [$.keyword_file, $.keyword_format]), repeat1($.option))),
+    prec.right(
+      seq(
+        ...create_header($, [$.keyword_file, $.keyword_format], { or_alter: true }),
+        repeat1($.option),
+      ),
+    ),
 
   // CREATE [OR REPLACE] [TEMPORARY] STREAM name [[WITH] TAG (...)]
   //   [COPY GRANTS]
@@ -28,7 +36,10 @@ export default {
   create_stream: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_stream, { modifiers: [optional($.keyword_temporary)] }),
+        ...create_header($, $.keyword_stream, {
+          modifiers: [optional($.keyword_temporary)],
+          or_alter: true,
+        }),
         optional($._with_tag),
         optional(seq($.keyword_copy, $.keyword_grants)),
         choice(
@@ -60,7 +71,7 @@ export default {
   create_pipe: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_pipe),
+        ...create_header($, $.keyword_pipe, { or_alter: true }),
         repeat($.option),
         $.keyword_as,
         $.copy_into_statement,

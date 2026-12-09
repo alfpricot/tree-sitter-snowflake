@@ -28,7 +28,7 @@ export default {
   create_warehouse: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_warehouse),
+        ...create_header($, $.keyword_warehouse, { or_alter: true }),
         // The leading WITH introduces the properties; a WITH right before
         // TAG belongs to the tag clause instead.
         optional(seq($.keyword_with, $.option)),
@@ -43,6 +43,7 @@ export default {
       seq(
         ...create_header($, $.keyword_database, {
           modifiers: [optional($.keyword_transient)],
+          or_alter: true,
           // A database may be named `role`, which DATABASE ROLE would
           // otherwise swallow.
           name: choice($.object_reference, alias($._role_as_name, $.object_reference)),
@@ -56,7 +57,10 @@ export default {
   create_schema: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_schema, { modifiers: [optional($.keyword_transient)] }),
+        ...create_header($, $.keyword_schema, {
+          modifiers: [optional($.keyword_transient)],
+          or_alter: true,
+        }),
         repeat(
           choice(
             $._with_tag,
@@ -73,7 +77,7 @@ export default {
   create_role: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_role, { name: $.identifier }),
+        ...create_header($, $.keyword_role, { name: $.identifier, or_alter: true }),
         repeat(choice($._with_tag, $.option)),
       ),
     ),
@@ -105,7 +109,7 @@ export default {
       1,
       prec.right(
         seq(
-          ...create_header($, [$.keyword_database, $.keyword_role]),
+          ...create_header($, [$.keyword_database, $.keyword_role], { or_alter: true }),
           repeat(choice($._with_tag, alias($._comment_option, $.option))),
         ),
       ),
@@ -123,7 +127,7 @@ export default {
   create_share: ($) =>
     prec.right(
       seq(
-        ...create_header($, $.keyword_share, { name: $.identifier }),
+        ...create_header($, $.keyword_share, { name: $.identifier, or_alter: true }),
         repeat(choice($._with_tag, $.option)),
       ),
     ),

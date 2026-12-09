@@ -358,7 +358,9 @@ export default {
           seq($.keyword_set, $.keyword_tag, paren_list($.tag_assignment, true)),
           seq($.keyword_unset, $.keyword_tag, paren_list($.object_reference, true)),
           ...set_unset_tags($),
-          ...set_unset_properties($),
+          // Password, session, authentication, and network policies set
+          // several properties at once, separated by spaces.
+          ...set_unset_properties($, { spaced: true }),
           seq($.keyword_rename, $.keyword_to, $.object_reference),
         ),
       ),
