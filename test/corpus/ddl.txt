@@ -5133,3 +5133,144 @@ CREATE SEMANTIC VIEW v
             (object_reference
               (identifier))
             (all_fields)))))))
+
+================================================================================
+check constraints inline, table-level, and added by alter table
+================================================================================
+
+CREATE TABLE t1 (c1 INT CHECK (c1 > 0), c2 INT CONSTRAINT k2 CHECK (c2 > 0) ENABLE NOVALIDATE NOT NULL, CONSTRAINT k3 CHECK (c1 BETWEEN 1 AND 12), CHECK (lower(c2) IN ('x', 'y')) ENABLE VALIDATE);
+ALTER TABLE t1 ADD CONSTRAINT k4 CHECK (c1 < c2);
+SELECT check, validate FROM t1 extension;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (create_table
+      (keyword_create)
+      (keyword_table)
+      (object_reference
+        (identifier))
+      (column_definitions
+        (column_definition
+          (identifier)
+          (keyword_int)
+          (keyword_check)
+          (binary_expression
+            (field
+              (identifier))
+            (literal)))
+        (column_definition
+          (identifier)
+          (keyword_int)
+          (keyword_constraint)
+          (identifier)
+          (keyword_check)
+          (binary_expression
+            (field
+              (identifier))
+            (literal))
+          (keyword_enable)
+          (keyword_novalidate)
+          (keyword_not)
+          (keyword_null))
+        (table_constraint
+          (keyword_constraint)
+          (identifier)
+          (keyword_check)
+          (between_expression
+            (field
+              (identifier))
+            (keyword_between)
+            (literal)
+            (keyword_and)
+            (literal)))
+        (table_constraint
+          (keyword_check)
+          (binary_expression
+            (invocation
+              (object_reference
+                (identifier))
+              (field
+                (identifier)))
+            (keyword_in)
+            (list
+              (literal
+                (literal))
+              (literal
+                (literal))))
+          (keyword_enable)
+          (keyword_validate)))))
+  (statement
+    (alter_table
+      (keyword_alter)
+      (keyword_table)
+      (object_reference
+        (identifier))
+      (constraint_action
+        (keyword_add)
+        (keyword_constraint)
+        (identifier)
+        (keyword_check)
+        (binary_expression
+          (field
+            (identifier))
+          (field
+            (identifier))))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (field
+            (identifier)))
+        (term
+          (field
+            (identifier)))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier))
+        (identifier)))))
+
+================================================================================
+semantic view with an extension block
+================================================================================
+
+CREATE SEMANTIC VIEW v1 TABLES (t1) DIMENSIONS (t1.c1 AS c1) WITH EXTENSION (CA = '{}') COPY GRANTS;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (create_semantic_view
+      (keyword_create)
+      (keyword_semantic)
+      (keyword_view)
+      (object_reference
+        (identifier))
+      (semantic_tables_section
+        (keyword_tables)
+        (semantic_table
+          (object_reference
+            (identifier))))
+      (semantic_dimensions_section
+        (keyword_dimensions)
+        (semantic_attribute
+          (field
+            (object_reference
+              (identifier))
+            (identifier))
+          (keyword_as)
+          (field
+            (identifier))))
+      (semantic_extension
+        (keyword_with)
+        (keyword_extension)
+        (option
+          (identifier)
+          (literal
+            (literal))))
+      (keyword_copy)
+      (keyword_grants))))
