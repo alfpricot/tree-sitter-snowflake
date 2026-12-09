@@ -23,7 +23,7 @@
     }
   ],
   "metadata": {
-    "version": "1.0.1",
+    "version": "2.0.0",
     "license": "MIT",
     "description": "Tree-sitter grammar for Snowflake SQL",
     "authors": [
