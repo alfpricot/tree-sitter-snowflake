@@ -106,7 +106,7 @@ export default {
     prec.right(
       seq(
         $.keyword_check,
-        wrapped_in_parenthesis($._expression),
+        wrapped_in_parenthesis(field('condition', $._expression)),
         optional(seq($.keyword_enable, choice($.keyword_validate, $.keyword_novalidate))),
       ),
     ),

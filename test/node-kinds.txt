@@ -103,6 +103,7 @@ close_cursor_statement
 cluster_by
 column
 column_definition
+column_definition.condition
 column_definition.expression
 column_definition.increment
 column_definition.name
@@ -115,6 +116,7 @@ commit_statement
 connect_by
 connect_by.condition
 constraint_action
+constraint_action.condition
 continue_statement
 copy_into_statement
 copy_into_statement.source
@@ -783,6 +785,7 @@ statement.name
 string_body
 subquery
 table_constraint
+table_constraint.condition
 table_constraint.name
 table_option
 table_partition_by
