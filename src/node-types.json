@@ -9422,6 +9422,33 @@
     }
   },
   {
+    "type": "date_time_constant",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "keyword_date",
+          "named": true
+        },
+        {
+          "type": "keyword_time",
+          "named": true
+        },
+        {
+          "type": "keyword_timestamp",
+          "named": true
+        },
+        {
+          "type": "literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "declare_statement",
     "named": true,
     "fields": {},
@@ -18204,8 +18231,12 @@
     },
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
+        {
+          "type": "keyword_semantic_view",
+          "named": true
+        },
         {
           "type": "semantic_view_clause",
           "named": true
@@ -21742,10 +21773,6 @@
     "extra": true
   },
   {
-    "type": "date_time_constant",
-    "named": true
-  },
-  {
     "type": "doubled_quote",
     "named": true
   },
@@ -22763,6 +22790,10 @@
   },
   {
     "type": "keyword_semantic",
+    "named": true
+  },
+  {
+    "type": "keyword_semantic_view",
     "named": true
   },
   {

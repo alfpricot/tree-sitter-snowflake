@@ -6733,37 +6733,50 @@
       }
     },
     "date_time_constant": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "[dD][aA][tT][eE]"
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_date_word"
               },
-              {
-                "type": "PATTERN",
-                "value": "[tT][iI][mM][eE]"
+              "named": true,
+              "value": "keyword_date"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_time_word"
               },
-              {
-                "type": "PATTERN",
-                "value": "[tT][iI][mM][eE][sS][tT][aA][mM][pP]"
-              }
-            ]
+              "named": true,
+              "value": "keyword_time"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_timestamp_word"
+              },
+              "named": true,
+              "value": "keyword_timestamp"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_single_quote_string"
           },
-          {
-            "type": "PATTERN",
-            "value": "\\s*"
-          },
-          {
-            "type": "PATTERN",
-            "value": "'([^'\\\\]|\\\\.|'')*'"
-          }
-        ]
-      }
+          "named": true,
+          "value": "literal"
+        }
+      ]
     },
     "_dollar_quoted_string": {
       "type": "SEQ",
@@ -30022,8 +30035,17 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_semantic_view_open"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_semantic_view_word"
+          },
+          "named": true,
+          "value": "keyword_semantic_view"
+        },
+        {
+          "type": "STRING",
+          "value": "("
         },
         {
           "type": "FIELD",
@@ -30054,26 +30076,6 @@
           "value": ")"
         }
       ]
-    },
-    "_semantic_view_open": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "[sS][eE][mM][aA][nN][tT][iI][cC]_[vV][iI][eE][wW]"
-          },
-          {
-            "type": "PATTERN",
-            "value": "\\s*"
-          },
-          {
-            "type": "STRING",
-            "value": "("
-          }
-        ]
-      }
     },
     "semantic_view_clause": {
       "type": "SEQ",
@@ -30397,6 +30399,22 @@
     {
       "type": "SYMBOL",
       "name": "_dollar_quote_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_semantic_view_word"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_date_word"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_time_word"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_timestamp_word"
     }
   ],
   "inline": [
