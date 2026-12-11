@@ -338,8 +338,8 @@ jobs:
           tag: ${{ env.TAG }}
           release-commit: ${{ needs.verify.outputs.commit }}
       # The live check comes first so a re-run for a version already on the
-      # registry skips the prebuild check too: a tag cut before prebuilds
-      # were packaged has none in its tarball and would otherwise fail here.
+      # registry skips the prebuild check too: that version can no longer
+      # change, so nothing the check could catch would be published.
       - name: Check whether this version is already live
         id: live
         run: |
