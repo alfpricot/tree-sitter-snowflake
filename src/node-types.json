@@ -6910,6 +6910,14 @@
           "named": true
         },
         {
+          "type": "keyword_temporary",
+          "named": true
+        },
+        {
+          "type": "keyword_volatile",
+          "named": true
+        },
+        {
           "type": "option",
           "named": true
         }
@@ -9179,7 +9187,15 @@
           "named": true
         },
         {
+          "type": "keyword_temporary",
+          "named": true
+        },
+        {
           "type": "keyword_view",
+          "named": true
+        },
+        {
+          "type": "keyword_volatile",
           "named": true
         },
         {

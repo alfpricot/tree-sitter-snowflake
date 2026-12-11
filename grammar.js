@@ -23,6 +23,9 @@ export default grammar({
     // `CREATE TEMPORARY ...` — the modifier list belongs to a table or a
     // routine; settled by the object keyword that follows it.
     [$._create_table_definition, $.create_procedure, $.create_function],
+    // `CREATE SECURE TEMPORARY ...` — a view or a routine; settled by the
+    // object keyword that follows the modifiers.
+    [$.create_view, $.create_procedure, $.create_function],
     // `a.b` — the prefix of a qualified column vs. an object reference.
     [$.object_reference, $._qualified_field],
     // `a.b.c` — how many parts belong to the reference.

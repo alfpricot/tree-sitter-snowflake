@@ -10277,6 +10277,27 @@
             ]
           },
           {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "keyword_temporary"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "keyword_volatile"
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "SYMBOL",
             "name": "keyword_view"
           },
@@ -10878,6 +10899,27 @@
             ]
           },
           {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "keyword_temporary"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "keyword_volatile"
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "SYMBOL",
             "name": "keyword_file"
           },
@@ -10906,7 +10948,7 @@
             }
           },
           {
-            "type": "REPEAT1",
+            "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
               "name": "option"
@@ -30188,6 +30230,11 @@
     ],
     [
       "_create_table_definition",
+      "create_procedure",
+      "create_function"
+    ],
+    [
+      "create_view",
       "create_procedure",
       "create_function"
     ],
