@@ -1058,6 +1058,7 @@ date, time, and timestamp constants
 SELECT 1 FROM t WHERE d >= DATE '2024-01-01';
 SELECT TIME '10:00:00', TIMESTAMP '2024-01-01 10:00:00', date'2024-02-01' FROM t;
 SELECT date, time, timestamp FROM t WHERE date > time;
+SELECT $date 'd', $timestamp 'x' FROM t;
 
 ---
 
@@ -1079,20 +1080,28 @@ SELECT date, time, timestamp FROM t WHERE date > time;
           (field
             (identifier))
           (literal
-            (date_time_constant))))))
+            (date_time_constant
+              (keyword_date)
+              (literal)))))))
   (statement
     (select
       (keyword_select)
       (select_expression
         (term
           (literal
-            (date_time_constant)))
+            (date_time_constant
+              (keyword_time)
+              (literal))))
         (term
           (literal
-            (date_time_constant)))
+            (date_time_constant
+              (keyword_timestamp)
+              (literal))))
         (term
           (literal
-            (date_time_constant)))))
+            (date_time_constant
+              (keyword_date)
+              (literal))))))
     (from
       (keyword_from)
       (relation
@@ -1122,4 +1131,21 @@ SELECT date, time, timestamp FROM t WHERE date > time;
           (field
             (identifier))
           (field
-            (identifier)))))))
+            (identifier))))))
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (field
+            (identifier))
+          (literal))
+        (term
+          (field
+            (identifier))
+          (literal))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier))))))
