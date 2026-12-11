@@ -82,14 +82,22 @@ export default {
 
   cluster_by: ($) => seq($.keyword_cluster, $.keyword_by, paren_list($._expression, true)),
 
-  // CREATE [OR REPLACE] [SECURE] VIEW [IF NOT EXISTS] name [(cols)]
-  //   [COPY GRANTS] [COMMENT = '...'] AS query
+  // CREATE [OR REPLACE] [SECURE] [{[LOCAL | GLOBAL] {TEMP | TEMPORARY} | VOLATILE}]
+  //   VIEW [IF NOT EXISTS] name [(cols)] [COPY GRANTS] [COMMENT = '...'] AS query
   // A column list entry may carry its own COMMENT '...'.
   create_view: ($) =>
     prec.right(
       seq(
         ...create_header($, $.keyword_view, {
-          modifiers: [optional($.keyword_secure)],
+          modifiers: [
+            optional($.keyword_secure),
+            optional(
+              choice(
+                seq(optional(choice($.keyword_local, $.keyword_global)), $.keyword_temporary),
+                $.keyword_volatile,
+              ),
+            ),
+          ],
           or_alter: true,
         }),
         optional(paren_list($.view_column, true)),

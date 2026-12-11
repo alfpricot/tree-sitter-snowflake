@@ -270,7 +270,7 @@ fn check_sql(
             let mut cursor = node.walk();
             if node
                 .named_children(&mut cursor)
-                .any(|n| n.kind() == "keyword_temporary")
+                .any(|n| matches!(n.kind(), "keyword_temporary" | "keyword_volatile"))
             {
                 findings.push(finding_by_rule(OWNER_TEMP_OBJECT, range.clone()));
             }

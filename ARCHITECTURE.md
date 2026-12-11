@@ -12,7 +12,7 @@ Embedded handler code is exposed as nodes so a second parser can take over. The 
 The grammar source: shared rules, expressions, column lists, scripting, types, keywords, and one module per statement family under `grammar/statements/`.
 
 ### [src/](src)
-The generated parser (`parser.c`, `grammar.json`, `node-types.json`) and the hand-written `scanner.c`, which lexes `$$`-delimited bodies. The scanner must be compiled alongside the parser; vendoring one without the other produces a link error or a parser that cannot lex a dollar-quoted body.
+The generated parser (`parser.c`, `grammar.json`, `node-types.json`) and the hand-written `scanner.c`, which lexes `$$`-delimited bodies and the leading word of a `SEMANTIC_VIEW(...)` source or a typed constant such as `DATE '...'`, emitting that word only when `(` or a string follows it. The scanner must be compiled alongside the parser; vendoring one without the other produces a link error or a parser that cannot lex those constructs.
 
 ### [queries/](queries)
 `highlights.scm`, `injections.scm` (dollar-quoted bodies, and single-quoted bodies that need no decoding), `locals.scm`, `structure.scm`, `tags.scm`, `folds.scm`, and `indents.scm` (nvim-treesitter capture names). `tree-sitter.json` has no key for the last two, so consumers load them directly or through the bindings.

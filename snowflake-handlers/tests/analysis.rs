@@ -339,6 +339,19 @@ fn owner_rights_flag_temporary_routines() {
 }
 
 #[test]
+fn owner_rights_flag_volatile_objects() {
+    let mut analyzer = Analyzer::new().unwrap();
+    for statement in [
+        "CREATE VOLATILE TABLE t1 (c1 INT)",
+        "CREATE OR REPLACE VOLATILE VIEW v1 AS SELECT 1",
+    ] {
+        let content = format!("session.sql(\"{statement}\")");
+        let result = analyzer.analyze(&sql("PYTHON", &content)).unwrap();
+        assert_eq!(ids(&result), ["owner-temp-object"], "{statement}");
+    }
+}
+
+#[test]
 fn reports_the_entry_point_and_runtime_version() {
     let input = "CREATE FUNCTION f() RETURNS STRING LANGUAGE PYTHON RUNTIME_VERSION = '3.11' handler = 'mod.it''s' AS $$x = 1$$;
 CREATE FUNCTION g() RETURNS STRING LANGUAGE PYTHON RUNTIME_VERSION = 3.12 AS 'x = 1';

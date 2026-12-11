@@ -379,18 +379,20 @@ export default {
     ),
 
   // DATE '2024-01-01', TIME '10:00:00', TIMESTAMP '2024-01-01 10:00:00' —
-  // Snowflake's date and time constants. One token, type word and string
-  // together: a separate DATE keyword valid at expression start would take
-  // every column named `date`, since keyword extraction prefers the
-  // keyword wherever both fit. Only the three words Snowflake documents
-  // take this form.
-  date_time_constant: (_) =>
-    token(
-      seq(
-        choice(/[dD][aA][tT][eE]/, /[tT][iI][mM][eE]/, /[tT][iI][mM][eE][sS][tT][aA][mM][pP]/),
-        /\s*/,
-        /'([^'\\]|\\.|'')*'/,
+  // Snowflake's date and time constants. A DATE keyword valid at expression
+  // start would take every column named `date`, since keyword extraction
+  // prefers the keyword wherever both fit, so the external scanner emits
+  // the type word only when a string follows it. The word is the same
+  // keyword node a type name uses, and the string is an ordinary literal.
+  // Only the three words Snowflake documents take this form.
+  date_time_constant: ($) =>
+    seq(
+      choice(
+        alias($._date_word, $.keyword_date),
+        alias($._time_word, $.keyword_time),
+        alias($._timestamp_word, $.keyword_timestamp),
       ),
+      alias($._single_quote_string, $.literal),
     ),
 
   // $$ content $$ — the ordinary dollar-quoted string constant, valid

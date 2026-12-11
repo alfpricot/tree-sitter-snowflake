@@ -460,9 +460,15 @@ jobs:
         run: npm test
 
   python-binding:
-    name: Python binding build/test
+    name: Python binding build/test (${{ matrix.python }})
     needs: changes
     if: github.event.pull_request.draft != true && needs.changes.outputs.build == 'true' && needs.changes.outputs.python == 'true'
+    # The newest release, plus the declared floor (requires-python) when the
+    # wheel job, which builds and tests cp311, is not running.
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ${{ fromJSON(needs.changes.outputs.wheels == 'true' && '["3.15"]' || '["3.11", "3.15"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -474,7 +480,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.10'
+          python-version: ${{ matrix.python }}
 
       # Installing from the sdist shows the published archive carries every
       # file the extension compiles from.
