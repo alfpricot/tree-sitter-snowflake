@@ -32,7 +32,7 @@ FIXTURE_LEAK_KEY="$KEY" node tools/fixture-leak-grep.mjs   # needs the key; with
 node tools/keyword-probe.mjs
 node tools/package-check.mjs
 node --test tools/*.test.mjs tools/parse-rate/*.test.mjs
-node tools/ci-policy.mjs versions
+node tools/release-policy.mjs versions
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
