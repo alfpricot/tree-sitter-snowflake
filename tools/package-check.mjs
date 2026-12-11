@@ -1,3 +1,7 @@
+// Local copy kept for release re-runs of tags cut before Verify and Release
+// moved to the shared tree-sitter-tools actions: those tags' release.yml reads
+// this file from main. CI no longer runs it, so change it only to keep those
+// re-runs working; the current check lives in tree-sitter-tools.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

@@ -396,8 +396,8 @@ jobs:
   python-dist:
     name: Build Python distributions (${{ matrix.os }})
     needs: verify
-    # The outputs come from the release policy, which says whether the tag
-    # carries the Python bindings at all.
+    # The outputs come from the release policy, which reports python=true
+    # only when the tag's pyproject.toml has a [tool.cibuildwheel] table.
     if: needs.verify.outputs.python == 'true'
     strategy:
       fail-fast: false

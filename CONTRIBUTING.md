@@ -30,7 +30,7 @@ node tools/node-kinds.mjs --check
 node tools/fixture-check.mjs
 FIXTURE_LEAK_KEY="$KEY" node tools/fixture-leak-grep.mjs   # needs the key; without it, it skips (not a pass)
 node tools/keyword-probe.mjs
-node tools/package-check.mjs
+node tools/package-check.mjs   # a local copy; CI's shared check also requires src/node-types.json, src/tree_sitter/parser.h, and bindings/node/index.d.ts
 node --test tools/*.test.mjs tools/parse-rate/*.test.mjs
 node tools/release-policy.mjs versions
 cargo fmt --all --check
