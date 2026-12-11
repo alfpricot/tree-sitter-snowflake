@@ -1,6 +1,6 @@
 # tree-sitter-snowflake
 
-[![Verify](https://github.com/alfpricot/tree-sitter-snowflake/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-snowflake/actions/workflows/verify.yml) [![crates.io](https://img.shields.io/crates/v/tree-sitter-snowflake)](https://crates.io/crates/tree-sitter-snowflake) [![crates.io](https://img.shields.io/crates/v/snowflake-handlers)](https://crates.io/crates/snowflake-handlers) [![npm](https://img.shields.io/npm/v/tree-sitter-snowflake)](https://www.npmjs.com/package/tree-sitter-snowflake)
+[![Verify](https://github.com/alfpricot/tree-sitter-snowflake/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-snowflake/actions/workflows/verify.yml) [![crates.io](https://img.shields.io/crates/v/tree-sitter-snowflake)](https://crates.io/crates/tree-sitter-snowflake) [![crates.io](https://img.shields.io/crates/v/snowflake-handlers)](https://crates.io/crates/snowflake-handlers) [![npm](https://img.shields.io/npm/v/tree-sitter-snowflake)](https://www.npmjs.com/package/tree-sitter-snowflake) [![PyPI](https://img.shields.io/pypi/v/tree-sitter-snowflake)](https://pypi.org/project/tree-sitter-snowflake/)
 
 A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Snowflake SQL, written from scratch (see `NOTICE`). It covers Snowflake only: no other SQL dialect and no fallback. Input it cannot parse shows up as `ERROR` or `MISSING` nodes you can count, not as a quiet guess in some other dialect. See [Syntax coverage](docs/SYNTAX_COVERAGE.md) for the supported statements.
 
@@ -9,10 +9,11 @@ A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Snowflak
 ```sh
 cargo add tree-sitter-snowflake tree-sitter
 npm install tree-sitter-snowflake
+pip install tree-sitter-snowflake
 go get github.com/alfpricot/tree-sitter-snowflake@latest
 ```
 
-The Go module is available starting with the release after 0.3.1. The Python package is not published to PyPI yet.
+The Go module is available starting with the release after 0.3.1. The Python package is on [PyPI](https://pypi.org/project/tree-sitter-snowflake/) starting with 2.1.0.
 
 The optional [`snowflake-handlers`](snowflake-handlers/README.md) companion, for extracting and parsing embedded procedure and function bodies, is on crates.io as well: `cargo add snowflake-handlers`.
 
