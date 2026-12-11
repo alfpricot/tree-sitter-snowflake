@@ -10296,8 +10296,34 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "keyword_temporary"
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "keyword_local"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "keyword_global"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "keyword_temporary"
+                      }
+                    ]
                   },
                   {
                     "type": "SYMBOL",
@@ -30239,6 +30265,10 @@
       "create_view",
       "create_procedure",
       "create_function"
+    ],
+    [
+      "_create_table_definition",
+      "create_view"
     ],
     [
       "object_reference",
