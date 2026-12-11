@@ -368,6 +368,128 @@ CREATE OR REPLACE FILE FORMAT dw.csv TYPE = CSV
           (literal))))))
 
 ================================================================================
+temporary and volatile file formats and views
+================================================================================
+
+CREATE TEMP FILE FORMAT f1 TYPE = CSV;
+CREATE TEMPORARY FILE FORMAT f1;
+CREATE VOLATILE FILE FORMAT f1;
+CREATE OR REPLACE TEMP FILE FORMAT f1 TYPE = CSV;
+CREATE TEMP VIEW v1 AS SELECT 1;
+CREATE OR REPLACE SECURE TEMPORARY VIEW v1 AS SELECT 1;
+CREATE VOLATILE VIEW IF NOT EXISTS v1 AS SELECT 1;
+CREATE SECURE TEMP FUNCTION f1() RETURNS INT AS $$1$$;
+
+---
+
+(program
+  (statement
+    (create_file_format
+      (keyword_create)
+      (keyword_temporary)
+      (keyword_file)
+      (keyword_format)
+      (object_reference
+        (identifier))
+      (option
+        (identifier)
+        (object_reference
+          (identifier)))))
+  (statement
+    (create_file_format
+      (keyword_create)
+      (keyword_temporary)
+      (keyword_file)
+      (keyword_format)
+      (object_reference
+        (identifier))))
+  (statement
+    (create_file_format
+      (keyword_create)
+      (keyword_volatile)
+      (keyword_file)
+      (keyword_format)
+      (object_reference
+        (identifier))))
+  (statement
+    (create_file_format
+      (keyword_create)
+      (keyword_or)
+      (keyword_replace)
+      (keyword_temporary)
+      (keyword_file)
+      (keyword_format)
+      (object_reference
+        (identifier))
+      (option
+        (identifier)
+        (object_reference
+          (identifier)))))
+  (statement
+    (create_view
+      (keyword_create)
+      (keyword_temporary)
+      (keyword_view)
+      (object_reference
+        (identifier))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_view
+      (keyword_create)
+      (keyword_or)
+      (keyword_replace)
+      (keyword_secure)
+      (keyword_temporary)
+      (keyword_view)
+      (object_reference
+        (identifier))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_view
+      (keyword_create)
+      (keyword_volatile)
+      (keyword_view)
+      (keyword_if)
+      (keyword_not)
+      (keyword_exists)
+      (object_reference
+        (identifier))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_function
+      (keyword_create)
+      (keyword_secure)
+      (keyword_temporary)
+      (keyword_function)
+      (object_reference
+        (identifier))
+      (function_arguments)
+      (keyword_returns)
+      (keyword_int)
+      (keyword_as)
+      (function_body
+        (dollar_quoted_expression
+          (literal))))))
+
+================================================================================
 create warehouse database schema
 ================================================================================
 

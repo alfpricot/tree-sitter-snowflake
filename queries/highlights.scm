@@ -401,6 +401,7 @@
   (keyword_security)
   (keyword_seed)
   (keyword_semantic)
+  (keyword_semantic_view)
   (keyword_service)
   (keyword_session)
   (keyword_skip)
