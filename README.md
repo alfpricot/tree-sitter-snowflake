@@ -10,10 +10,10 @@ A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Snowflak
 cargo add tree-sitter-snowflake tree-sitter
 npm install tree-sitter-snowflake
 pip install tree-sitter-snowflake
-go get github.com/alfpricot/tree-sitter-snowflake@latest
+go get github.com/alfpricot/tree-sitter-snowflake/v2@latest
 ```
 
-The Go module is available starting with the release after 0.3.1. The Python package is on [PyPI](https://pypi.org/project/tree-sitter-snowflake/) starting with 2.1.0.
+The Go module path ends in `/v2` for the 2.x releases, and the module proxy serves 2.x starting with the first release after 2.2.0; earlier 2.x tags used the path without the suffix, which Go rejects, so `go get` without `/v2` stops at 1.0.1. The Python package is on [PyPI](https://pypi.org/project/tree-sitter-snowflake/) starting with 2.1.0.
 
 The optional [`snowflake-handlers`](snowflake-handlers/README.md) companion, for extracting and parsing embedded procedure and function bodies, is on crates.io as well: `cargo add snowflake-handlers`.
 
@@ -46,7 +46,7 @@ tree = parser.parse(b"SELECT 1;")
 
 ```go
 import (
-	tree_sitter_snowflake "github.com/alfpricot/tree-sitter-snowflake/bindings/go"
+	tree_sitter_snowflake "github.com/alfpricot/tree-sitter-snowflake/v2/bindings/go"
 	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 )
 

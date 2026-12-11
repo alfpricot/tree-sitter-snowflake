@@ -19,6 +19,14 @@ remote = "origin"
 postBump = ["npx --no-install tree-sitter generate"]
 postBumpPaths = ["src/parser.c", "src/grammar.json", "src/node-types.json"]
 
+# The root Go module is tagged with the app's own v<version> tag. Declaring
+# it makes gala refuse any release at major 2 or higher while go.mod's
+# module path lacks the matching /v<major> suffix, since the module proxy
+# rejects such a tag. Rename the module, its imports, and the README path in
+# the pull request that makes the breaking change.
+[[goModule]]
+path = "."
+
 [[versionFile]]
 path = "package.json"
 key = "version"

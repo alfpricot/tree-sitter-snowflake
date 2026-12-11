@@ -1,4 +1,4 @@
-module github.com/alfpricot/tree-sitter-snowflake
+module github.com/alfpricot/tree-sitter-snowflake/v2
 
 go 1.26
 
