@@ -15,6 +15,9 @@
   },
   "author": "M. Reifschneider",
   "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
     "node-addon-api": "8.9.2",
     "node-gyp-build": "4.8.4"
