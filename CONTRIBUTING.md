@@ -50,6 +50,12 @@ These cover corpus trees, the node-kind snapshot, whole-file fixtures, source-id
 - Add a corpus case or extend a fixture for every newly supported construct.
 - Keep node-kind renames for a breaking release: consumers match these names at runtime.
 
+## Copied files
+
+This repository holds the reference copies of files the `alfpricot/tree-sitter-*` grammar repositories share, which differ between repositories only in the grammar name. Each starts with a header saying so: `.github/dependabot.yml`, `.oxfmtrc.json`, `.oxlintrc.json`, `.rustfmt.toml`, `tools/fixture-result.mjs`. When you fix one of them, carry the same fix to the other grammar repositories, or say in the pull request why it does not apply there. A fix found in another grammar's copy comes back here first.
+
+The workflows in `.github/workflows/`, the binding scaffolding under `bindings/`, `pyproject.toml`, and `setup.py` follow the same layout in every grammar without being identical, so a fix to a part they share is ported the same way. The release, package-content, version, and CI-plan checks are not copied: Verify and Release run them from the shared actions in [`alfpricot/tree-sitter-tools`](https://github.com/alfpricot/tree-sitter-tools), pinned at `@v1`, so a fix to those goes there.
+
 ## Documentation
 
 | Document | Covers |
