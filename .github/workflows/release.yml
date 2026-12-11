@@ -450,10 +450,10 @@ jobs:
           path: wheelhouse/
           if-no-files-found: error
 
-  # Disabled until a trusted publisher is registered on PyPI. To enable it,
-  # register the project there with this repository, this workflow file, and the
-  # publish environment, then set the repository variable PUBLISH_PYPI to
-  # `true`. The GitHub Release does not wait for this job.
+  # Publishes through the trusted publisher registered on PyPI for this
+  # repository, this workflow file, and the publish environment. Runs only while
+  # the repository variable PUBLISH_PYPI is `true`; set it to anything else to
+  # stop publishing to PyPI. The GitHub Release does not wait for this job.
   publish-pypi:
     name: Publish to PyPI
     if: vars.PUBLISH_PYPI == 'true'
