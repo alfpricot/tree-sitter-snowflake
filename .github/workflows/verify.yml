@@ -345,12 +345,19 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
+          # go.mod declares the oldest Go release this module supports and
+          # carries no toolchain line, so this installs that release and the
+          # test below builds on the declared minimum rather than a newer one.
           go-version-file: go.mod
           # cgo does not track the parser sources bindings/go includes from
           # src/, so a restored build cache could test an old parser.
           cache: false
 
       - name: Test the Go binding
+        # local: fail rather than download a newer toolchain, which would
+        # hide a use of a feature newer than the declared minimum.
+        env:
+          GOTOOLCHAIN: local
         run: go test ./bindings/go
 
       - name: Verify package contents
