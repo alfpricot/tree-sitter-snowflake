@@ -18,7 +18,7 @@ The optional [`snowflake-handlers`](snowflake-handlers/README.md) companion, for
 
 ### Requirements
 
-The Rust crate compiles the committed C parser through `cc`, so it needs a C compiler and Rust 1.85 or later; the `snowflake-handlers` crate needs Rust 1.90 or later. The Go module needs Go 1.23 or later and cgo. The Python package needs Python 3.10 or later. The Node package declares `tree-sitter` ^0.25 as an optional peer dependency. It ships prebuilt addons for Linux and Windows on x64; where none matches, the install builds from source and needs a C/C++ toolchain.
+The Rust crate compiles the committed C parser through `cc`, so it needs a C compiler and Rust 1.85 or later; the `snowflake-handlers` crate needs Rust 1.90 or later. The Go module needs Go 1.26 or later and cgo. The Python package needs Python 3.11 or later. The Node package declares `tree-sitter` ^0.25 as an optional peer dependency. It ships prebuilt addons for Linux and Windows on x64; where none matches, the install builds from source and needs a C/C++ toolchain.
 
 ## Usage
 
