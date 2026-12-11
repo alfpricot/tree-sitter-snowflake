@@ -463,12 +463,12 @@ jobs:
     name: Python binding build/test (${{ matrix.python }})
     needs: changes
     if: github.event.pull_request.draft != true && needs.changes.outputs.build == 'true' && needs.changes.outputs.python == 'true'
-    # The declared floor (requires-python) and the newest release; the wheel
-    # job tests the floor too, but only runs on packaging changes and PRs to main.
+    # The newest release, plus the declared floor (requires-python) when the
+    # wheel job, which builds and tests cp311, is not running.
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.11', '3.15']
+        python: ${{ fromJSON(needs.changes.outputs.wheels == 'true' && '["3.15"]' || '["3.11", "3.15"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
