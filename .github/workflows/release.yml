@@ -160,7 +160,16 @@ jobs:
         # fail, since there's nothing built yet) to load the addon.
         run: npm ci --ignore-scripts
       - name: Build the native Node addon prebuild
-        run: npx --no-install prebuildify --napi --strip
+        shell: bash
+        # Tags cut before prebuildify became a devDependency (v0.3.1 and
+        # earlier) do not install it, so a re-dispatch of one of those falls
+        # back to the version this workflow pinned before then.
+        run: |
+          if [ -e node_modules/.bin/prebuildify ]; then
+            npx --no-install prebuildify --napi --strip
+          else
+            npx --yes prebuildify@6.0.1 --napi --strip
+          fi
       - name: Upload the prebuild
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -210,7 +219,13 @@ jobs:
 
   publish-crate:
     name: Publish to crates.io
-    needs: verify
+    # Waits for the prebuilds the npm publishes need: publishing the crate
+    # alone would use up the version on one registry while the npm publishes
+    # are blocked.
+    needs: [verify, prebuild, python-dist]
+    # PyPI and the other registries publish together: a version on one of them
+    # cannot be replaced, so none may publish while another is blocked.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
     environment: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -300,7 +315,10 @@ jobs:
 
   publish-npm:
     name: Publish to npm
-    needs: [verify, prebuild]
+    needs: [verify, prebuild, python-dist]
+    # PyPI and the other registries publish together: a version on one of them
+    # cannot be replaced, so none may publish while another is blocked.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
     environment: publish
     # Every prebuild leg must succeed, which the default success() gate on
     # `needs` enforces: a published version is skipped on a rerun, so a
@@ -362,7 +380,10 @@ jobs:
 
   publish-github-packages:
     name: Publish to GitHub Packages
-    needs: [verify, prebuild]
+    needs: [verify, prebuild, python-dist]
+    # PyPI and the other registries publish together: a version on one of them
+    # cannot be replaced, so none may publish while another is blocked.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
     # Every prebuild leg must succeed, which the default success() gate on
     # `needs` enforces: a published version is skipped on a rerun, so a
     # binary missing now could never be added to it.
@@ -472,7 +493,7 @@ jobs:
   publish-pypi:
     name: Publish to PyPI
     if: vars.PUBLISH_PYPI == 'true'
-    needs: [verify, python-dist]
+    needs: [verify, prebuild, python-dist]
     environment: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
