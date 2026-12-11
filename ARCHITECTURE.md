@@ -24,7 +24,7 @@ The generated parser (`parser.c`, `grammar.json`, `node-types.json`) and the han
 A separate crate that decodes handler bodies, maps offsets back to the SQL file, parses JavaScript and Python (Java and Scala behind Cargo features), and runs advisory restriction checks. Its `summary` feature lists a SQL text's statements, definitions, object names, and syntax errors.
 
 ### [test/](test) and [tools/](tools)
-`test/corpus` holds per-construct tree assertions, `test/highlight` holds highlight assertions, `test/fixtures` holds synthetic whole files, and `test/node-kinds.txt` snapshots the exported node kinds and their fields. `tools/` holds the CI and release policy scripts, the checks CI runs (fixtures, source-identifier leaks, keyword probe, node kinds, package contents), and the parse summary and parse-rate tools.
+`test/corpus` holds per-construct tree assertions, `test/highlight` holds highlight assertions, `test/fixtures` holds synthetic whole files, and `test/node-kinds.txt` snapshots the exported node kinds and their fields. `tools/` holds the handlers changelog check, the checks CI runs (fixtures, source-identifier leaks, keyword probe, node kinds, package contents), and the parse summary and parse-rate tools. `package-check.mjs`, `prebuild-check.mjs`, and `release-policy.mjs` are local copies of checks CI now takes from [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools); the local checks in CONTRIBUTING.md use them, and a release re-run of a tag cut before the move to the shared actions runs that tag's own `release.yml`, which reads them from `main`.
 
 ## External systems and data flow
 
@@ -47,7 +47,7 @@ There are none at runtime; this is a library. Input is SQL text, and output is a
 - package contents, the Go binding, the Node binding, and the Python binding when a path it builds from changes
 - Python wheels on Linux and Windows when the package build changes, and on pull requests to `main`
 
-A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and a draft fails the final check. That aggregate job, named `Verify`, is the required check on `dev` and `main`.
+The change planning, the version and package-contents checks, the Gitleaks and actionlint installs, and the final roll-up are composite actions from [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) at `@v1`, configured by [tree-sitter-tools.json](tree-sitter-tools.json). A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and a draft fails the final check. Pushes to `main` and manual runs build the Windows binding; a pull request builds it when the binding or its build inputs change. That aggregate job, named `Verify`, is the required check on `dev` and `main`.
 
 ### Release
 
