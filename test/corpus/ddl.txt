@@ -490,6 +490,69 @@ CREATE SECURE TEMP FUNCTION f1() RETURNS INT AS $$1$$;
           (literal))))))
 
 ================================================================================
+local and global temporary views
+================================================================================
+
+CREATE LOCAL TEMPORARY VIEW v1 AS SELECT 1;
+CREATE GLOBAL TEMP VIEW v1 AS SELECT 1;
+CREATE OR REPLACE SECURE LOCAL TEMP VIEW IF NOT EXISTS v1 AS SELECT 1;
+
+---
+
+(program
+  (statement
+    (create_view
+      (keyword_create)
+      (keyword_local)
+      (keyword_temporary)
+      (keyword_view)
+      (object_reference
+        (identifier))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_view
+      (keyword_create)
+      (keyword_global)
+      (keyword_temporary)
+      (keyword_view)
+      (object_reference
+        (identifier))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal)))))))
+  (statement
+    (create_view
+      (keyword_create)
+      (keyword_or)
+      (keyword_replace)
+      (keyword_secure)
+      (keyword_local)
+      (keyword_temporary)
+      (keyword_view)
+      (keyword_if)
+      (keyword_not)
+      (keyword_exists)
+      (object_reference
+        (identifier))
+      (keyword_as)
+      (create_query
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (literal))))))))
+
+================================================================================
 create warehouse database schema
 ================================================================================
 

@@ -34,6 +34,9 @@ export default grammar({
     // `CREATE SECURE TEMPORARY ...` — a view or a routine; settled by the
     // object keyword that follows the modifiers.
     [$.create_view, $.create_procedure, $.create_function],
+    // `CREATE LOCAL TEMPORARY ...` — a table's modifier list or a view's
+    // scoped temporary modifier; settled by TABLE or VIEW after it.
+    [$._create_table_definition, $.create_view],
     // `a.b` — the prefix of a qualified column vs. an object reference.
     [$.object_reference, $._qualified_field],
     // `a.b.c` — how many parts belong to the reference.

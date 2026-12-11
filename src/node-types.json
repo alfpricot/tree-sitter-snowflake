@@ -9167,7 +9167,15 @@
           "named": true
         },
         {
+          "type": "keyword_global",
+          "named": true
+        },
+        {
           "type": "keyword_if",
+          "named": true
+        },
+        {
+          "type": "keyword_local",
           "named": true
         },
         {
