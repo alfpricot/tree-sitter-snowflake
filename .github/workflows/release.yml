@@ -132,7 +132,7 @@ jobs:
           fi
 
   prebuild:
-    name: Prebuild native addon (${{ matrix.os }})
+    name: Prebuild native addon
     needs: verify
     strategy:
       fail-fast: false
@@ -423,7 +423,7 @@ jobs:
         run: npm publish --access public
 
   python-dist:
-    name: Build Python distributions (${{ matrix.os }})
+    name: Build Python distributions
     needs: verify
     # The outputs come from the release policy, which reports python=true
     # only when the tag's pyproject.toml has a [tool.cibuildwheel] table.
