@@ -136,6 +136,12 @@ updates:
   - package-ecosystem: pip
     directory: /
     target-branch: dev
+    # pyproject.toml holds minimums, not pins: raise one only when a new
+    # release falls outside it. The tree-sitter extra's floor follows the
+    # generated parser's ABI, so it is raised by hand.
+    versioning-strategy: increase-if-necessary
+    ignore:
+      - dependency-name: tree-sitter
     schedule:
       interval: weekly
       day: monday
