@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.2.0 (2026-12-11)
+
+### Features
+
+* **grammar:** accept LOCAL and GLOBAL before TEMPORARY on views (#136) (#133)
+* **grammar:** expose SEMANTIC_VIEW and typed constant words as keywords (#131) (#125)
+
+### Bug Fixes
+
+* **handlers:** flag volatile objects in owner-rights procedures (#137) (#132)
+* **grammar:** accept temporary and volatile file formats and views (#130) (#129)
+
 ## 2.1.0 (2026-12-09)
 
 ### Features
