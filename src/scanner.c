@@ -167,9 +167,16 @@ bool tree_sitter_snowflake_external_scanner_scan(void *payload, TSLexer *lexer, 
     while (is_space(lexer->lookahead)) {
       lexer->advance(lexer, true);
     }
-    if (scan_dollar_dollar(lexer)) {
-      lexer->result_symbol = DOLLAR_QUOTE_START;
-      return true;
+    if (lexer->lookahead == '$') {
+      if (scan_dollar_dollar(lexer)) {
+        lexer->result_symbol = DOLLAR_QUOTE_START;
+        return true;
+      }
+      // A lone `$` starts a session variable or a positional reference,
+      // which the grammar lexes itself. The probe has consumed it, so no
+      // later check may run from here: `$date '...'` would otherwise come
+      // out as a typed constant whose type word starts at the `$`.
+      return false;
     }
   }
 
