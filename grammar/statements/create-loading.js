@@ -18,12 +18,17 @@ export default {
       ),
     ),
 
-  // CREATE [OR REPLACE] FILE FORMAT name TYPE = csv [options ...]
+  // CREATE [OR REPLACE] [{TEMP | TEMPORARY | VOLATILE}] FILE FORMAT name
+  //   [TYPE = csv] [options ...]
+  // Every option is optional: TYPE defaults to CSV.
   create_file_format: ($) =>
     prec.right(
       seq(
-        ...create_header($, [$.keyword_file, $.keyword_format], { or_alter: true }),
-        repeat1($.option),
+        ...create_header($, [$.keyword_file, $.keyword_format], {
+          modifiers: [optional(choice($.keyword_temporary, $.keyword_volatile))],
+          or_alter: true,
+        }),
+        repeat($.option),
       ),
     ),
 
