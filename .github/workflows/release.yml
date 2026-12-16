@@ -225,7 +225,7 @@ jobs:
     needs: [verify, prebuild, python-dist]
     # PyPI and the other registries publish together: a version on one of them
     # cannot be replaced, so none may publish while another is blocked.
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     environment: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -318,7 +318,7 @@ jobs:
     needs: [verify, prebuild, python-dist]
     # PyPI and the other registries publish together: a version on one of them
     # cannot be replaced, so none may publish while another is blocked.
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     environment: publish
     # Every prebuild leg must succeed, which the default success() gate on
     # `needs` enforces: a published version is skipped on a rerun, so a
@@ -383,7 +383,7 @@ jobs:
     needs: [verify, prebuild, python-dist]
     # PyPI and the other registries publish together: a version on one of them
     # cannot be replaced, so none may publish while another is blocked.
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || needs.python-dist.result != 'failure') }}
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     # Every prebuild leg must succeed, which the default success() gate on
     # `needs` enforces: a published version is skipped on a rerun, so a
     # binary missing now could never be added to it.
