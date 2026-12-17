@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.2.1 (2026-12-17)
+
+### Bug Fixes
+
+* **release:** hold the registry publishes when the Python build is cancelled (#150)
+* **ci:** drop matrix expressions from job names (#146)
+* **release:** check the registries before the prebuild and auth steps (#145)
+* **go:** publish the Go module under its /v2 path (#143)
+
 ## 2.2.0 (2026-12-11)
 
 ### Features
