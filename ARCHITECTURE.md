@@ -24,7 +24,7 @@ The generated parser (`parser.c`, `grammar.json`, `node-types.json`) and the han
 A separate crate that decodes handler bodies, maps offsets back to the SQL file, parses JavaScript and Python (Java and Scala behind Cargo features), and runs advisory restriction checks. Its `summary` feature lists a SQL text's statements, definitions, object names, and syntax errors.
 
 ### [test/](test) and [tools/](tools)
-`test/corpus` holds per-construct tree assertions, `test/highlight` holds highlight assertions, `test/fixtures` holds synthetic whole files, and `test/node-kinds.txt` snapshots the exported node kinds and their fields. `tools/` holds the CI and release policy scripts, the checks CI runs (fixtures, source-identifier leaks, keyword probe, node kinds, package contents), and the parse summary and parse-rate tools.
+`test/corpus` holds per-construct tree assertions, `test/highlight` holds highlight assertions, `test/fixtures` holds synthetic whole files, and `test/node-kinds.txt` snapshots the exported node kinds and their fields. `tools/` holds the handlers changelog check, the checks CI runs (fixtures, source-identifier leaks, keyword probe, node kinds, package contents), and the parse summary and parse-rate tools. `package-check.mjs`, `prebuild-check.mjs`, and `release-policy.mjs` are local copies of checks CI now takes from [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools); the local checks in CONTRIBUTING.md use them, and a release re-run of a tag cut before the move to the shared actions runs that tag's own `release.yml`, which reads them from `main`.
 
 ## External systems and data flow
 
@@ -47,7 +47,7 @@ There are none at runtime; this is a library. Input is SQL text, and output is a
 - package contents, the Go binding, the Node binding, and the Python binding when a path it builds from changes
 - Python wheels on Linux and Windows when the package build changes, and on pull requests to `main`
 
-A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and a draft fails the final check. That aggregate job, named `Verify`, is the required check on `dev` and `main`.
+The change planning, the version and package-contents checks, the Gitleaks and actionlint installs, and the final roll-up are composite actions from [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) at `@v1`, configured by [tree-sitter-tools.json](tree-sitter-tools.json). A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and a draft fails the final check. Pushes to `main` and manual runs build the Windows binding; a pull request builds it when the binding or its build inputs change. That aggregate job, named `Verify`, is the required check on `dev` and `main`.
 
 ### Release
 
@@ -59,7 +59,7 @@ Feature pull requests go to `dev`. A promotion pull request from `dev` to `main`
 4. Writes `CHANGELOG.md`, commits, tags `v<version>`, and pushes with a deploy key that only the release step receives.
 5. Fast-forwards `dev` to the release commit.
 
-The workflow then dispatches `release.yml`. From the verified commit, it publishes the crate to crates.io and the npm package to npm and GitHub Packages, with prebuilt native addons for Linux and Windows. It also attaches a WASM build and the node-kind snapshot to the GitHub Release. Separately, it builds Python wheels for 64-bit Linux and Windows and a source distribution. Publishing them to PyPI is off unless the repository variable `PUBLISH_PYPI` is `true`; the GitHub Release does not wait for either job.
+The workflow then dispatches `release.yml`. From the verified commit, it publishes the crate to crates.io and the npm package to npm and GitHub Packages, with prebuilt native addons for Linux and Windows. It also attaches a WASM build and the node-kind snapshot to the GitHub Release. Separately, it builds Python wheels for 64-bit Linux and Windows and a source distribution. Publishing them to PyPI is off unless the repository variable `PUBLISH_PYPI` is `true`; the GitHub Release does not wait for either job. No registry publish runs unless both prebuilds succeeded, so a version never reaches crates.io alone, and while `PUBLISH_PYPI` is `true` the crate, npm, and GitHub Packages publishes do not run if the Python build failed, so no registry gets a version the others lack.
 
 crates.io and npm are published through trusted publishing (OIDC), so the repository stores no registry token. Each crate and the npm package name `release.yml` and the `publish` environment as their trusted publisher on the registry; update those settings if the file, environment, or repository is renamed. A new crate or npm package needs its first version published by hand before a trusted publisher can be set. To enable PyPI publishing, register a publisher there with the same file and environment (PyPI accepts a pending publisher for a project that does not exist yet), then set the `PUBLISH_PYPI` repository variable. GitHub Packages uses the job's `GITHUB_TOKEN`.
 

@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	tree_sitter_snowflake "github.com/alfpricot/tree-sitter-snowflake/bindings/go"
+	tree_sitter_snowflake "github.com/alfpricot/tree-sitter-snowflake/v2/bindings/go"
 	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 )
 

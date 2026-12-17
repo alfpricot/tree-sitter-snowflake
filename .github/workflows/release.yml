@@ -13,8 +13,13 @@
 #                      publishing is off unless the repository variable
 #                      PUBLISH_PYPI is `true`. The tag must point at a commit on main whose
 #                      Cargo.toml, package.json, tree-sitter.json, and
-#                      pyproject.toml versions all match it; the release policy script
-#                      validates that before anything is published.
+#                      pyproject.toml versions all match it; the shared release policy
+#                      (tree-sitter-tools @v1) validates that before anything
+#                      is published. Each job resolves @v1 when it starts, so
+#                      moving that tag during a release can give the publish
+#                      jobs newer checks than the verify job ran; re-running
+#                      the release is safe, since every publish step skips a
+#                      version that is already live.
 #                      GitHub Packages requires an npm package name scoped to
 #                      the repository owner, so that job publishes under
 #                      @<owner>/tree-sitter-snowflake in its own short-lived
@@ -77,7 +82,6 @@ jobs:
     timeout-minutes: 10
     outputs:
       commit: ${{ steps.release.outputs.commit }}
-      policy: ${{ steps.release.outputs.policy }}
       python: ${{ steps.release.outputs.python }}
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
@@ -94,9 +98,9 @@ jobs:
           node-version: '26.x'
       - name: Resolve a release tag on main and check its version files
         id: release
-        run: |
-          node tools/release-policy.mjs resolve
-          cp tools/package-check.mjs "$RUNNER_TEMP/release-package-check.mjs"
+        uses: alfpricot/tree-sitter-tools/actions/release-resolve@v1
+        with:
+          tag: ${{ env.TAG }}
       - name: Checkout the validated release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -116,7 +120,7 @@ jobs:
       - name: Run corpus and highlight tests
         run: npx --no-install tree-sitter test
       - name: Verify package contents
-        run: node "$RUNNER_TEMP/release-package-check.mjs"
+        uses: alfpricot/tree-sitter-tools/actions/package-check@v1
       - name: Cargo build & test
         run: |
           cargo test --workspace
@@ -128,7 +132,7 @@ jobs:
           fi
 
   prebuild:
-    name: Prebuild native addon (${{ matrix.os }})
+    name: Prebuild native addon
     needs: verify
     strategy:
       fail-fast: false
@@ -156,7 +160,16 @@ jobs:
         # fail, since there's nothing built yet) to load the addon.
         run: npm ci --ignore-scripts
       - name: Build the native Node addon prebuild
-        run: npx --no-install prebuildify --napi --strip
+        shell: bash
+        # Tags cut before prebuildify became a devDependency (v0.3.1 and
+        # earlier) do not install it, so a re-dispatch of one of those falls
+        # back to the version this workflow pinned before then.
+        run: |
+          if [ -e node_modules/.bin/prebuildify ]; then
+            npx --no-install prebuildify --napi --strip
+          else
+            npx --yes prebuildify@6.0.1 --napi --strip
+          fi
       - name: Upload the prebuild
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -206,7 +219,13 @@ jobs:
 
   publish-crate:
     name: Publish to crates.io
-    needs: verify
+    # Waits for the prebuilds the npm publishes need: publishing the crate
+    # alone would use up the version on one registry while the npm publishes
+    # are blocked.
+    needs: [verify, prebuild, python-dist]
+    # PyPI and the other registries publish together: a version on one of them
+    # cannot be replaced, so none may publish while another is blocked.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     environment: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -218,7 +237,7 @@ jobs:
     # The snowflake-handlers version now live on crates.io, empty when the
     # release commit has no companion crate. handlers-release reads it.
     outputs:
-      handlers_version: ${{ steps.publish.outputs.handlers_version }}
+      handlers_version: ${{ steps.live.outputs.handlers_version }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -229,26 +248,26 @@ jobs:
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch as of 2026-11-27; installs the current stable Rust (action itself publishes no version tags)
       - name: Cache cargo registry and build artifacts
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: Authenticate to crates.io
-        id: auth
-        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      - name: Publish (skip if this version is already live)
-        id: publish
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+      # The live checks come first so a re-run with both crates already on
+      # crates.io skips the token exchange too, which would otherwise be a
+      # failure point for a job that has nothing to publish.
+      - name: Check which crates are already live
+        id: live
         run: |
           set -euo pipefail
           version="${TAG#v}"
           status=$(curl -s -o /dev/null -w '%{http_code}' -A "tree-sitter-snowflake-release (${GITHUB_REPOSITORY})" "https://crates.io/api/v1/crates/tree-sitter-snowflake/${version}")
           if [ "$status" = "200" ]; then
             echo "tree-sitter-snowflake@${version} is already published, skipping"
+            echo "grammar=false" >> "$GITHUB_OUTPUT"
           elif [ "$status" = "404" ]; then
-            cargo publish -p tree-sitter-snowflake
+            echo "grammar=true" >> "$GITHUB_OUTPUT"
           else
             echo "crates.io lookup failed with HTTP ${status}" >&2
             exit 1
           fi
 
+          handlers=false
           if [ -f "snowflake-handlers/Cargo.toml" ]; then
             handlers_version=$(sed -n 's/^version = "\(.*\)"/\1/p' snowflake-handlers/Cargo.toml | head -1)
             # An empty output tells handlers-release there is no companion
@@ -261,30 +280,45 @@ jobs:
             if [ "$handlers_status" = "200" ]; then
               echo "snowflake-handlers@${handlers_version} is already published, skipping"
             elif [ "$handlers_status" = "404" ]; then
-              published=false
-              for attempt in 1 2 3 4 5; do
-                if cargo publish -p snowflake-handlers; then
-                  published=true
-                  break
-                else
-                  echo "cargo publish -p snowflake-handlers failed (attempt $attempt/5); retrying in 15s for registry index propagation..."
-                  sleep 15
-                fi
-              done
-              if [ "$published" != "true" ]; then
-                echo "Failed to publish snowflake-handlers after 5 attempts" >&2
-                exit 1
-              fi
+              handlers=true
             else
               echo "crates.io lookup for snowflake-handlers failed with HTTP ${handlers_status}" >&2
               exit 1
             fi
             echo "handlers_version=${handlers_version}" >> "$GITHUB_OUTPUT"
           fi
+          echo "handlers=${handlers}" >> "$GITHUB_OUTPUT"
+      - name: Authenticate to crates.io
+        if: steps.live.outputs.grammar == 'true' || steps.live.outputs.handlers == 'true'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish the grammar crate
+        if: steps.live.outputs.grammar == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish -p tree-sitter-snowflake
+      - name: Publish snowflake-handlers
+        if: steps.live.outputs.handlers == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if cargo publish -p snowflake-handlers; then
+              exit 0
+            fi
+            echo "cargo publish -p snowflake-handlers failed (attempt $attempt/5); retrying in 15s for registry index propagation..."
+            sleep 15
+          done
+          echo "Failed to publish snowflake-handlers after 5 attempts" >&2
+          exit 1
 
   publish-npm:
     name: Publish to npm
-    needs: [verify, prebuild]
+    needs: [verify, prebuild, python-dist]
+    # PyPI and the other registries publish together: a version on one of them
+    # cannot be replaced, so none may publish while another is blocked.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     environment: publish
     # Every prebuild leg must succeed, which the default success() gate on
     # `needs` enforces: a published version is skipped on a rerun, so a
@@ -302,16 +336,6 @@ jobs:
         with:
           ref: ${{ needs.verify.outputs.commit }}
           persist-credentials: false
-      - name: Checkout release tooling
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.verify.outputs.policy }}
-          path: .release-tools
-          sparse-checkout: |
-            tools/release-policy.mjs
-            tools/prebuild-check.mjs
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -327,26 +351,39 @@ jobs:
           merge-multiple: true
       - name: Check the package versions match the tag
         id: package
-        env:
-          RELEASE_COMMIT: ${{ needs.verify.outputs.commit }}
-        run: node .release-tools/tools/release-policy.mjs check-npm
-      - name: Fail if the tarball lacks a prebuilt addon
-        run: node .release-tools/tools/prebuild-check.mjs
-      - name: Publish (skip if this version is already live)
-        env:
-          PROVENANCE: ${{ steps.package.outputs.provenance }}
+        uses: alfpricot/tree-sitter-tools/actions/release-check-npm@v1
+        with:
+          tag: ${{ env.TAG }}
+          release-commit: ${{ needs.verify.outputs.commit }}
+      # The live check comes first so a re-run for a version already on the
+      # registry skips the prebuild check too: that version can no longer
+      # change, so nothing the check could catch would be published.
+      - name: Check whether this version is already live
+        id: live
         run: |
           set -euo pipefail
           version="${TAG#v}"
           if npm view "tree-sitter-snowflake@${version}" version >/dev/null 2>&1; then
             echo "tree-sitter-snowflake@${version} is already published, skipping"
+            echo "published=true" >> "$GITHUB_OUTPUT"
           else
-            npm publish --access public --provenance="$PROVENANCE"
+            echo "published=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Fail if the tarball lacks a prebuilt addon
+        if: steps.live.outputs.published != 'true'
+        uses: alfpricot/tree-sitter-tools/actions/prebuild-check@v1
+      - name: Publish
+        if: steps.live.outputs.published != 'true'
+        env:
+          PROVENANCE: ${{ steps.package.outputs.provenance }}
+        run: npm publish --access public --provenance="$PROVENANCE"
 
   publish-github-packages:
     name: Publish to GitHub Packages
-    needs: [verify, prebuild]
+    needs: [verify, prebuild, python-dist]
+    # PyPI and the other registries publish together: a version on one of them
+    # cannot be replaced, so none may publish while another is blocked.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.prebuild.result == 'success' && (vars.PUBLISH_PYPI != 'true' || contains(fromJSON('["success","skipped"]'), needs.python-dist.result)) }}
     # Every prebuild leg must succeed, which the default success() gate on
     # `needs` enforces: a published version is skipped on a rerun, so a
     # binary missing now could never be added to it.
@@ -366,16 +403,6 @@ jobs:
         with:
           ref: ${{ needs.verify.outputs.commit }}
           persist-credentials: false
-      - name: Checkout release tooling
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.verify.outputs.policy }}
-          path: .release-tools
-          sparse-checkout: |
-            tools/release-policy.mjs
-            tools/prebuild-check.mjs
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -389,13 +416,13 @@ jobs:
           path: prebuilds
           merge-multiple: true
       - name: Set the package name for GitHub Packages
-        run: |
-          set -euo pipefail
-          npm pkg set "name=@${OWNER}/tree-sitter-snowflake"
-          node .release-tools/tools/release-policy.mjs check-npm
-      - name: Fail if the tarball lacks a prebuilt addon
-        run: node .release-tools/tools/prebuild-check.mjs
-      - name: Publish (skip if this version is already live)
+        run: npm pkg set "name=@${OWNER}/tree-sitter-snowflake"
+      - name: Check the package versions match the tag
+        uses: alfpricot/tree-sitter-tools/actions/release-check-npm@v1
+        with:
+          tag: ${{ env.TAG }}
+      - name: Check whether this version is already live
+        id: live
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -403,15 +430,24 @@ jobs:
           version="${TAG#v}"
           if npm view "@${OWNER}/tree-sitter-snowflake@${version}" version >/dev/null 2>&1; then
             echo "@${OWNER}/tree-sitter-snowflake@${version} is already published, skipping"
+            echo "published=true" >> "$GITHUB_OUTPUT"
           else
-            npm publish --access public
+            echo "published=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Fail if the tarball lacks a prebuilt addon
+        if: steps.live.outputs.published != 'true'
+        uses: alfpricot/tree-sitter-tools/actions/prebuild-check@v1
+      - name: Publish
+        if: steps.live.outputs.published != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish --access public
 
   python-dist:
-    name: Build Python distributions (${{ matrix.os }})
+    name: Build Python distributions
     needs: verify
-    # The outputs come from main's policy script, which says whether the tag
-    # carries the Python bindings at all.
+    # The outputs come from the release policy, which reports python=true
+    # only when the tag's pyproject.toml has a [tool.cibuildwheel] table.
     if: needs.verify.outputs.python == 'true'
     strategy:
       fail-fast: false
@@ -428,7 +464,7 @@ jobs:
           ref: ${{ needs.verify.outputs.commit }}
           persist-credentials: false
       - name: Build and test the wheels
-        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
         with:
           output-dir: wheelhouse
         env:
@@ -450,14 +486,14 @@ jobs:
           path: wheelhouse/
           if-no-files-found: error
 
-  # Disabled until a trusted publisher is registered on PyPI. To enable it,
-  # register the project there with this repository, this workflow file, and the
-  # publish environment, then set the repository variable PUBLISH_PYPI to
-  # `true`. The GitHub Release does not wait for this job.
+  # Publishes through the trusted publisher registered on PyPI for this
+  # repository, this workflow file, and the publish environment. Runs only while
+  # the repository variable PUBLISH_PYPI is `true`; set it to anything else to
+  # stop publishing to PyPI. The GitHub Release does not wait for this job.
   publish-pypi:
     name: Publish to PyPI
     if: vars.PUBLISH_PYPI == 'true'
-    needs: [verify, python-dist]
+    needs: [verify, prebuild, python-dist]
     environment: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10

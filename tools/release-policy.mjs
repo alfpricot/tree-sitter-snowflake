@@ -1,10 +1,12 @@
-// This is the reference copy shared with other tree-sitter grammar repositories.
-// A fix made here should be carried over to them.
+// Local copy kept for release re-runs of tags cut before Verify and Release
+// moved to the shared tree-sitter-tools actions: those tags' release.yml reads
+// this file from main. CI runs only its unit tests, so change it only to keep
+// those re-runs working; the current check lives in tree-sitter-tools.
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { appendFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export function cargoVersion(manifest) {
   const section = manifest.split(/^\[package\]\s*$/m)[1]?.split(/^\[/m)[0];
@@ -150,6 +152,18 @@ export function runCommand(command, env = process.env) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Compare real paths: import.meta.url is already resolved, argv[1] is not, so a symlinked
+// invocation would otherwise skip the command and exit 0 without checking anything.
+function isMainScript() {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    // An argv[1] that is missing or not a path (`node -e` with a stray argument) means this
+    // module was imported, not run.
+    return false;
+  }
+}
+
+if (isMainScript()) {
   runCommand(process.argv[2]);
 }

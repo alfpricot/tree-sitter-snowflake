@@ -1,8 +1,6 @@
-module github.com/alfpricot/tree-sitter-snowflake
+module github.com/alfpricot/tree-sitter-snowflake/v2
 
 go 1.26
-
-toolchain go1.27.5
 
 require github.com/tree-sitter/go-tree-sitter v0.25.0
 

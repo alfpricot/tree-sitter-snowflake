@@ -1,0 +1,8 @@
+{
+  "buildPaths": ["snowflake-handlers/"],
+  "pythonPaths": ["test/fixtures/external_access.sql"],
+  "companionCrates": [
+    { "name": "snowflake-handlers", "dir": "snowflake-handlers/", "files": ["LICENSE", "README.md", "src/lib.rs"] }
+  ],
+  "jobs": { "consumer-pin": "rust" }
+}
