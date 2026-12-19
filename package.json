@@ -25,12 +25,12 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "node-gyp": "13.2.0",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "prebuildify": "6.0.1",
     "tree-sitter": "0.25.1",
-    "tree-sitter-cli": "0.27.2",
-    "typescript": "7.0.2"
+    "tree-sitter-cli": "0.27.3",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "tree-sitter": "^0.25.0"
